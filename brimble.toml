@@ -1,0 +1,40 @@
+#:schema https://brimble.io/schema/brimble.json
+#
+# Brimble's settings for vanta-mobile.xyz, kept next to the code because the
+# dashboard is applied from this file on every push.
+#
+# `/` is `index.html` from this repository. `/app/` is the wallet, which is
+# built and published by maxxexee/vanta-mobile; `scripts/build-site.sh`
+# downloads that build, so this repository holds no copy of the app.
+[services.vanta-landing]
+type = "static"
+root = "."
+files = []
+alerts = []
+
+[services.vanta-landing.build]
+install = ""
+command = "sh scripts/build-site.sh"
+output = "dist"
+watch = []
+cache = true
+health_check = true
+
+[services.vanta-landing.deploy]
+start = ""
+before_start = ""
+port = 8000
+auto_deploy = true
+
+[services.vanta-landing.network]
+http2 = false
+maintenance = false
+previews = false
+# The apex domain is owned by the account, not by this project: `brimble config
+# pull` leaves it out here too, so listing the same two keeps the file a no-op.
+domains = [ "vanta-landing.brimble.app", "www.vanta-mobile.xyz" ]
+public = true
+
+[services.vanta-landing.network.redirects]
+[services.vanta-landing.drains]
+subscribe = []
