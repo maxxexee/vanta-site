@@ -1,1 +1,3 @@
 dist/
+# Snapshot of the page as the host serves it. Reference only, not deployed.
+landing-live-*.html
