@@ -36,5 +36,3 @@ domains = [ "vanta-landing.brimble.app", "www.vanta-mobile.xyz" ]
 public = true
 
 [services.vanta-landing.network.redirects]
-[services.vanta-landing.drains]
-subscribe = []
