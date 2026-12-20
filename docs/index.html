@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vanta SDK on BNB</title>
+  <meta name="description" content="Vanta SDK for confidential payments on BNB Chain with Zama FHE. Wrap BNB and any ERC-20, use sponsored relayers, deploy your own relayer, and route traffic through Nym." />
+  <style>
+    :root {
+      --bg: #141416;
+      --panel: #1b1b1f;
+      --line: rgba(255, 255, 255, 0.09);
+      --ink: #f4f4f5;
+      --muted: #a1a1aa;
+      --dim: #71717a;
+      --accent: #a78bfa;
+      --green: #34d399;
+      --amber: #fbbf24;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: rgba(20, 20, 22, 0.9);
+      border-bottom: 1px solid var(--line);
+      backdrop-filter: blur(14px);
+    }
+    .bar {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand { color: var(--ink); font-weight: 700; letter-spacing: -0.02em; }
+    .bar nav { display: flex; gap: 16px; font-size: 14px; color: var(--muted); }
+    .bar nav a { color: var(--muted); }
+    .wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 36px 20px 80px;
+      display: grid;
+      grid-template-columns: 230px minmax(0, 1fr);
+      gap: 44px;
+    }
+    aside {
+      position: sticky;
+      top: 76px;
+      align-self: start;
+      font-size: 13px;
+    }
+    aside p {
+      margin: 0 0 10px;
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--dim);
+    }
+    aside a {
+      display: block;
+      padding: 5px 0;
+      color: var(--muted);
+    }
+    aside a:hover { color: var(--ink); text-decoration: none; }
+    h1 {
+      margin: 0 0 12px;
+      font-size: clamp(34px, 5vw, 54px);
+      line-height: 1.05;
+      letter-spacing: -0.04em;
+    }
+    h2 {
+      margin: 56px 0 14px;
+      padding-top: 10px;
+      font-size: 28px;
+      line-height: 1.2;
+      letter-spacing: -0.03em;
+    }
+    h3 {
+      margin: 30px 0 10px;
+      font-size: 18px;
+      letter-spacing: -0.01em;
+    }
+    p, li { color: #d4d4d8; }
+    .lead { font-size: 19px; color: var(--muted); max-width: 720px; }
+    .status {
+      margin: 24px 0 8px;
+      padding: 14px 16px;
+      border: 1px solid rgba(255, 191, 36, 0.3);
+      border-radius: 12px;
+      background: rgba(251, 191, 36, 0.07);
+      color: #fde68a;
+      font-size: 14px;
+    }
+    .status code { color: #fde68a; }
+    code, pre {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    code {
+      font-size: 0.9em;
+      color: #e9d5ff;
+      background: rgba(255, 255, 255, 0.06);
+      padding: 1px 5px;
+      border-radius: 5px;
+    }
+    pre {
+      margin: 16px 0;
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: #0f0f11;
+      overflow-x: auto;
+      font-size: 13px;
+      line-height: 1.6;
+      color: #e4e4e7;
+    }
+    pre code { background: none; padding: 0; color: inherit; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 18px 0;
+      font-size: 14px;
+    }
+    th, td {
+      text-align: left;
+      vertical-align: top;
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--line);
+    }
+    th { color: var(--muted); font-weight: 600; }
+    .tag {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+    .tag.live { color: var(--green); background: rgba(52, 211, 153, 0.1); }
+    .tag.build { color: var(--amber); background: rgba(251, 191, 36, 0.1); }
+    .card {
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: var(--panel);
+    }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    footer {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 24px 20px 50px;
+      border-top: 1px solid var(--line);
+      color: var(--dim);
+      font-size: 13px;
+    }
+    @media (max-width: 860px) {
+      .wrap { grid-template-columns: 1fr; gap: 20px; }
+      aside { position: static; display: none; }
+      .grid { grid-template-columns: 1fr; }
+      .bar nav { font-size: 12px; gap: 10px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="bar">
+      <a class="brand" href="/">Vanta</a>
+      <nav>
+        <a href="/">Home</a>
+        <a href="/docs/">Docs</a>
+        <a href="/app/">Open app</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <aside>
+      <p>On this page</p>
+      <a href="#modes">Modes</a>
+      <a href="#quickstart">Quickstart</a>
+      <a href="#bnb">Wrap BNB</a>
+      <a href="#any-token">Any token</a>
+      <a href="#zama">Zama verification</a>
+      <a href="#relayer">Why a relayer</a>
+      <a href="#fees">Fee leaks</a>
+      <a href="#deploy">Deploy a relayer</a>
+      <a href="#privacy">Privacy matrix</a>
+      <a href="#addresses">Contracts</a>
+      <a href="#limits">Limits</a>
+      <a href="#mainnet">Mainnet path</a>
+    </aside>
+
+    <main>
+      <h1>Vanta SDK on BNB</h1>
+      <p class="lead">Private payments and private swap links for BNB Chain. Balances and amounts stay encrypted with Zama FHE. Vanta adds a confidential BNB wrapper, sponsored relayers, and Nym transport so any app can plug in.</p>
+      <div class="status">Testnet. The wallet, VantaSwap, and the cWBNB wrapper are live on BSC testnet. The SDK package, forwarder, relayer, and Nym transport are in build. This page is the v0 interface they are built against.</div>
+
+      <h2 id="modes">Modes</h2>
+      <p>Vanta has two ways to move money. Same contracts, same swap, one mode flag in the SDK.</p>
+      <table>
+        <tr><th></th><th>Confidential (direct)</th><th>Relayed (sponsored)</th></tr>
+        <tr><td>Who sends the transaction</td><td>The user</td><td>The relayer</td></tr>
+        <tr><td>Gas in BNB</td><td>User pays</td><td>Relayer pays</td></tr>
+        <tr><td>Zama fee</td><td>User or app</td><td>Relayer or app</td></tr>
+        <tr><td>Amount</td><td>Encrypted</td><td>Encrypted</td></tr>
+        <tr><td>Sender and receiver</td><td>Public</td><td>Public on chain unless a fresh account is used</td></tr>
+        <tr><td>Who the RPC sees</td><td>The user's IP</td><td>A Nym gateway IP</td></tr>
+        <tr><td>User needs BNB</td><td>Yes</td><td>No</td></tr>
+        <tr><td>Relayer sees</td><td>Nothing</td><td>The signed request and the user address</td></tr>
+      </table>
+      <p>Confidential is the default. Relayed is for users who hold no BNB, or who do not want to be the fee payer. We do not call Relayed "Anonymous". Anonymous means sender, receiver, amount, asset, gas payer, and network identity are all hidden. Relayed hides the gas payer and the IP. The batched pool is the future step that hides the funding link.</p>
+
+      <h2 id="quickstart">Quickstart</h2>
+      <p>The SDK is one ESM package. It works in the browser and in Node.</p>
+      <pre><code>import { createVanta } from '@vanta/sdk'
+
+const vanta = createVanta({
+  chain: 'bsc-testnet',
+  rpcUrl: 'https://bsc-testnet-dataseed.bnbchain.org',
+  transport: 'direct', // or nym()
+  relayerUrl: '',      // set to enable Relayed mode
+  mode: 'confidential',
+})
+
+await vanta.ready()</code></pre>
+      <p>Send a private payment:</p>
+      <pre><code>const result = await vanta.pay.send({
+  token: 'cUSDC',
+  to: '0xRecipient',
+  amount: '25',
+})</code></pre>
+      <p>The SDK encrypts the amount for the cUSDC contract and the caller, submits the transaction, and waits for the receipt. The chain records that a transfer happened. It does not record the amount.</p>
+      <p>Create a private swap link:</p>
+      <pre><code>const link = await vanta.swap.create({
+  lockToken: 'cUSDC',
+  lockAmount: '10',
+  options: [
+    { token: 'cUSDC', ask: '12' },
+    { token: 'cWBNB', ask: '0.004' },
+  ],
+  expiry: '1d',
+})</code></pre>
+      <p>The maker locks an encrypted escrow. The asks and expiry are public so a taker knows what to pay. A taker pays one ask and receives the escrow. The compare and payout run inside FHE.</p>
+
+      <h2 id="bnb">Wrap BNB</h2>
+      <p>Zama wrappers accept ERC-20 tokens, not native BNB. The path is <code>native BNB -&gt; WBNB -&gt; cWBNB</code>.</p>
+      <ul>
+        <li>WBNB is the public wrapped BNB token.</li>
+        <li>cWBNB is an ERC-7984 confidential wrapper over WBNB.</li>
+        <li>Wrap: <code>WBNB.deposit{value: amount}()</code>, approve the wrapper, call <code>wrapper.wrap(to, amount)</code>. Vanta also ships a helper that does this in one transaction.</li>
+        <li>Unwrap: <code>wrapper.unwrap(...)</code>, wait for the public decryption, call <code>finalizeUnwrap</code>, then <code>WBNB.withdraw(amount)</code>.</li>
+      </ul>
+      <p>The wrapper caps confidential tokens at 6 decimals. WBNB has 18 decimals, so the wrapper uses <code>rate() = 1e12</code> and <code>decimals() = 6</code>. One WBNB mints one cWBNB. An amount that is not a multiple of the rate rounds down, and the excess WBNB is refunded. Always read <code>rate()</code> and <code>decimals()</code> instead of assuming them.</p>
+      <pre><code>// Public step: the wrap amount is visible on chain. Say so in the UI.
+const wrapped = await vanta.tokens.wrapNative('0.05')
+
+// Later, back to native BNB. Two public steps: unwrap request, then finalize.
+const unwrapped = await vanta.tokens.unwrapToNative('0.05')</code></pre>
+      <p>Public in this path: the depositor address, the wrap amount, the unwrap amount, and the timing. Encrypted: the cWBNB balance and every cWBNB transfer after the wrap. The batched pool is the planned fix for the public entry and exit amounts.</p>
+
+      <h2 id="any-token">Wrap any token</h2>
+      <p>A confidential token has two sources. The SDK checks Zama's registry first, then the Vanta wrapper registry.</p>
+      <pre><code>const token = await vanta.tokens.resolve('0xTokenAddress')
+// { underlying, wrapper, source: 'zama' | 'vanta', verified, decimals, rate, symbol }</code></pre>
+      <ol>
+        <li>Source <code>zama</code>: Zama's owner has registered a wrapper for the token. The SDK uses it.</li>
+        <li>Source <code>vanta</code>: Zama has no wrapper for the token. Vanta's wrapper factory can deploy an ERC-7984 wrapper over the ERC-20. The SDK labels it <code>vanta</code>, not <code>zama</code>.</li>
+        <li>Revoked wrapper: the registry returns <code>[false, wrapper]</code>. Treat it as no valid wrapper. Do not bypass a revocation.</li>
+      </ol>
+      <p>Before a wrap, the SDK checks that wrapper code exists, <code>underlying()</code> matches the token, <code>decimals()</code> is at most 6, <code>rate()</code> equals <code>10^(underlyingDecimals - wrapperDecimals)</code>, the Zama registry does not report a revocation, and the Vanta factory emitted a creation event for the pair. Tokens with non-standard ERC-20 behavior (fee on transfer, rebasing, unusual approvals) may not wrap cleanly. The SDK refuses a token when these checks fail.</p>
+
+      <h2 id="zama">How Zama verifies a wrapper</h2>
+      <p>Zama's wrapper registry is an owner-controlled contract. It maps an ERC-20 to its confidential wrapper and a validity flag.</p>
+      <ol>
+        <li>The Zama owner calls <code>registerConfidentialToken(erc20TokenAddress, confidentialWrapperAddress)</code>.</li>
+        <li>The registry checks that both addresses are nonzero, that the wrapper supports ERC-165, that it supports the ERC-7984 interface (<code>0x4958f2a4</code>), that the ERC-20 has no wrapper yet, and that the wrapper is not bound to another token.</li>
+        <li>The registry stores the pair in both directions and marks it valid.</li>
+        <li>A client calls <code>getConfidentialTokenAddress(erc20)</code> and gets <code>[isValid, wrapper]</code>: <code>[true, nonzero]</code> valid, <code>[false, nonzero]</code> revoked, <code>[false, zero]</code> no wrapper.</li>
+      </ol>
+      <p>On BSC testnet the registry is <code>0x84c5B9669b1BA109D31096c64AFEF1473Ac4Db43</code>. Only Zama's owner can register or revoke. Vanta cannot add cWBNB to Zama's registry by itself. Until Zama registers it, cWBNB is a Vanta wrapper with source <code>vanta</code>. The registry is the source of truth for Zama verification. A Vanta wrapper is never described as Zama-verified.</p>
+
+      <h2 id="relayer">Why a relayer is more than a gas tank</h2>
+      <p>Zama input proofs are bound to the caller and the target contract. A user encrypts an amount for cUSDC with themselves as the caller. If a relayer sends the transaction, the caller at cUSDC is the relayer, and the token rejects the proof.</p>
+      <p>VantaForwarder solves this without taking custody:</p>
+      <ol>
+        <li>The user approves the forwarder as an operator for the confidential token. This is one public transaction and costs BNB.</li>
+        <li>The user encrypts the amount with the token as the target and the forwarder as the caller.</li>
+        <li>The user signs an EIP-712 request over the token, sender, recipient, encrypted amount, nonce, deadline, fee terms, and relayer.</li>
+        <li>The relayer sends the signed request and the input proof to the forwarder.</li>
+        <li>The forwarder checks the signature, nonce, deadline, and allowlist, then calls <code>confidentialTransferFrom(from, to, encryptedAmount, inputProof)</code>.</li>
+        <li>The token sees the forwarder as the caller, checks the proof against the forwarder, and sees that the forwarder is an approved operator for <code>from</code>.</li>
+      </ol>
+      <p>The forwarder never holds tokens. It cannot change the recipient or amount without breaking the user's signature. A replay needs a new nonce. The input proof cannot be used by another caller or against another contract. The alternative is a smart account: a contract account is the user's address, calls the token directly, and needs no operator approval. A bundler or paymaster pays the gas.</p>
+
+      <h2 id="fees">Sponsored relayers and fee leaks</h2>
+      <p>A direct payment needs BNB. To get BNB, a user usually buys it on an exchange or through an on-ramp. That purchase links a real identity to a wallet. The gas payment is public too: the chain shows which address paid the fee.</p>
+      <p>A sponsored relayer removes that link:</p>
+      <ul>
+        <li>The user needs no BNB. The relayer pays the gas.</li>
+        <li>The fee payer on chain is the relayer, not the user.</li>
+        <li>The Zama fee can be paid by the app or the relayer.</li>
+        <li>The user can run the request through Nym, so the RPC and relayer see a gateway IP, not the user's IP.</li>
+        <li>The relayer sees the signed request and the user address. It does not see keys or plaintext amounts.</li>
+        <li>The relayer cannot change the recipient, amount, or fee. It is non-custodial.</li>
+      </ul>
+      <table>
+        <tr><th>Item</th><th>Paid in</th><th>Who pays in Confidential</th><th>Who pays in Relayed</th></tr>
+        <tr><td>Gas</td><td>BNB</td><td>User</td><td>Relayer</td></tr>
+        <tr><td>Zama protocol fee</td><td><code>$ZAMA</code> (priced in USD, 100% burned)</td><td>User or app</td><td>Relayer or app</td></tr>
+        <tr><td>Vanta fee</td><td>BNB or quote token</td><td>0</td><td>0 by default; optional flat relayer fee</td></tr>
+      </table>
+      <p>A relayer fee is shown in the signed quote before the user signs. The default Vanta release uses sponsorship: the relayer is funded by the app or Vanta and the user pays no service fee. If a relayer charges a fee, the fee is explicit, has a cap, and is bound into the signature.</p>
+      <p>Still public in Relayed mode: the on-chain transaction, the addresses involved, the timing, and the relayer's involvement. The relayer can censor a request. Running more than one relayer is the resilience answer. A public fee payment can link a user to the relayer. Sponsorship is the stronger privacy choice. The batched pool is the longer-term answer for the funding link.</p>
+
+      <h2 id="deploy">Deploy your own relayer</h2>
+      <p>The relayer is a small Node service. Full runbook: <code>docs/RELAYER.md</code> in the repo.</p>
+      <pre><code>cp .env.example .env
+# Set RELAYER_PRIVATE_KEY, RPC_URL, FORWARDER_ADDRESS, CHAIN_ID=97,
+# ALLOWED_TOKENS, limits, and optional DATABASE_URL.
+node src/server.js</code></pre>
+      <pre><code>curl -s http://localhost:8787/healthz
+curl -s http://localhost:8787/status
+curl -s http://localhost:8787/quote</code></pre>
+      <pre><code>const vanta = createVanta({
+  chain: 'bsc-testnet',
+  rpcUrl: '...',
+  relayerUrl: 'http://localhost:8787',
+  mode: 'relayed',
+})</code></pre>
+      <table>
+        <tr><th>Name</th><th>Meaning</th><th>Default</th></tr>
+        <tr><td><code>CHAIN_ID</code></td><td>Chain to serve</td><td><code>97</code></td></tr>
+        <tr><td><code>RPC_URL</code></td><td>BSC testnet RPC (dataseed; publicnode rejected a send with <code>txpool is full</code>)</td><td><code>https://bsc-testnet-dataseed.bnbchain.org</code></td></tr>
+        <tr><td><code>RELAYER_PRIVATE_KEY</code></td><td>Relayer key. Keep it secret.</td><td>required</td></tr>
+        <tr><td><code>FORWARDER_ADDRESS</code></td><td>VantaForwarder contract</td><td>required</td></tr>
+        <tr><td><code>ALLOWED_TOKENS</code></td><td>Comma-separated token addresses</td><td>cUSDC, cWBNB</td></tr>
+        <tr><td><code>RELAYER_MAX_GAS</code></td><td>Gas cap per request</td><td>set by operator</td></tr>
+        <tr><td><code>RELAYER_MAX_FEE_WEI</code></td><td>Fee cap per request</td><td>set by operator</td></tr>
+        <tr><td><code>RELAYER_DAY_BUDGET_WEI</code></td><td>Daily spend cap</td><td>set by operator</td></tr>
+        <tr><td><code>RELAYER_MIN_BALANCE_WEI</code></td><td>Balance floor</td><td>set by operator</td></tr>
+        <tr><td><code>RELAYER_PAUSED</code></td><td><code>1</code> stops new relays</td><td><code>0</code></td></tr>
+        <tr><td><code>RELAYER_TRUST_PROXY</code></td><td>Trust platform proxy headers</td><td><code>0</code></td></tr>
+        <tr><td><code>DATABASE_URL</code></td><td>Nonce, budget, rate store</td><td>optional</td></tr>
+        <tr><td><code>PORT</code></td><td>Listen port</td><td><code>8787</code></td></tr>
+      </table>
+      <ul>
+        <li>Keep the key in a secret manager or env file. Never commit it.</li>
+        <li>Fund the address with BNB. Keep only the float the policy needs.</li>
+        <li>Set the pause switch before maintenance. Alert on low balance and error rate.</li>
+        <li>Do not log proofs, signatures, IPs, or full request bodies.</li>
+        <li>Use TLS in production. Behind a proxy, set <code>RELAYER_TRUST_PROXY=1</code>.</li>
+        <li>Rotate the key by funding a new address and moving the old balance.</li>
+        <li>Run two relayers if the app cannot pause. The SDK can try the next one.</li>
+      </ul>
+      <p>The relayer sees every request it sponsors. It can censor. Nym hides the IP from it, but the signed request still names the user address. Say this in your own docs too.</p>
+
+      <h2 id="privacy">Privacy guarantee matrix</h2>
+      <table>
+        <tr><th>Action</th><th>Sender</th><th>Receiver</th><th>Amount</th><th>Asset</th><th>Gas payer</th><th>IP</th></tr>
+        <tr><td>Shield (wrap)</td><td>Public</td><td>Public</td><td>Public</td><td>Public</td><td>User or relayer</td><td>Direct or Nym</td></tr>
+        <tr><td>Confidential transfer</td><td>Public</td><td>Public</td><td>Hidden</td><td>Hidden</td><td>User or relayer</td><td>Direct or Nym</td></tr>
+        <tr><td>Request link</td><td>Public</td><td>Public</td><td>Public in the link, hidden on chain</td><td>Public</td><td>User or relayer</td><td>Direct or Nym</td></tr>
+        <tr><td>Swap create</td><td>Public</td><td>Public</td><td>Escrow hidden, asks public</td><td>Public</td><td>User</td><td>Direct or Nym</td></tr>
+        <tr><td>Swap fill</td><td>Public</td><td>Public</td><td>Payment hidden, ask public</td><td>Public</td><td>Taker</td><td>Direct or Nym</td></tr>
+        <tr><td>Pot contribute</td><td>Public</td><td>Pot address public</td><td>Hidden on chain</td><td>Hidden</td><td>Guest</td><td>Direct or Nym</td></tr>
+        <tr><td>Gift claim</td><td>Public</td><td>Claimer public</td><td>Hidden on chain</td><td>Hidden</td><td>Sender or claimer</td><td>Direct or Nym</td></tr>
+        <tr><td>Unshield (unwrap)</td><td>Public</td><td>Public</td><td>Public</td><td>Public</td><td>User</td><td>Direct or Nym</td></tr>
+      </table>
+      <p>"Direct or Nym" means the app chooses the transport. Nym hides the IP and timing from the destination. The gateway still sees the destination and request content. Nym does not encrypt for the server and does not hide on-chain addresses. No privacy claim is absolute. FHE protects values, not metadata. The relayer protects the gas payer, not identity. The mixnet protects the network source, not the request body.</p>
+
+      <h2 id="addresses">Contracts on BSC testnet</h2>
+      <table>
+        <tr><th>Item</th><th>Address</th><th>Status</th></tr>
+        <tr><td>Chain</td><td>BSC testnet, 97</td><td><span class="tag live">live</span></td></tr>
+        <tr><td>WBNB</td><td><code>0xae13d989daC2f0dEbFf460aC112a837C89BAa7cd</code></td><td><span class="tag live">live</span></td></tr>
+        <tr><td>USDCMock</td><td><code>0xf468c93b4f9c5fc72698d0674b7c5c61ced124dc</code></td><td><span class="tag live">live</span></td></tr>
+        <tr><td>cUSDCMock</td><td><code>0xbD875FBC6048461f703691793049Da082CeF9e78</code></td><td><span class="tag live">live</span></td></tr>
+        <tr><td>Zama wrappers registry</td><td><code>0x84c5B9669b1BA109D31096c64AFEF1473Ac4Db43</code></td><td><span class="tag live">live</span></td></tr>
+        <tr><td>VantaSwap</td><td><code>0x4f50a3C1B74684FBb31f76F36fc76a6d28BBF64E</code></td><td><span class="tag live">live</span></td></tr>
+        <tr><td>cWBNB wrapper</td><td><code>0x1ED0442B77F0eD5Cfdd1f7923deF4D6939191d32</code> (Vanta wrapper; not Zama-listed)</td><td><span class="tag live">live</span></td></tr>
+        <tr><td>VantaForwarder</td><td>Deployment pending</td><td><span class="tag build">in build</span></td></tr>
+        <tr><td>Relayer</td><td>Deployment pending</td><td><span class="tag build">in build</span></td></tr>
+      </table>
+      <p>The old VantaSwap address <code>0x44c5669E2c21515845492c618DAb44566F0fbA67</code> is retired. Do not use it.</p>
+
+      <h2 id="limits">Known limits</h2>
+      <ul>
+        <li>Testnet only. Tokens are test mocks. Zama on BNB mainnet is planned for Q1 2027.</li>
+        <li>Wrap and unwrap amounts are public. The pool is a stretch goal.</li>
+        <li>Sender and receiver addresses are public on chain.</li>
+        <li>The forwarder needs one operator approval transaction from the user. It costs BNB. The smart account path removes it later.</li>
+        <li>Zama KMS decryption is asynchronous. Unwrap can take 10 to 30 seconds to finalize.</li>
+        <li>cWBNB is a Vanta wrapper, not a Zama-registered wrapper, until Zama lists it.</li>
+        <li>Web push delivery goes through the browser push service outside the mixnet. That is a clearnet exception in the Nym report.</li>
+        <li>A relayer sees the signed request and can censor. Use more than one.</li>
+      </ul>
+
+      <h2 id="mainnet">Mainnet path</h2>
+      <ul>
+        <li>Switch the chain config when Zama launches on BNB mainnet.</li>
+        <li>Audit VantaForwarder, the cWBNB wrapper, and the helper. Keep ownership on a multisig.</li>
+        <li>Fund the relayer in BNB and the Zama fee token. Set caps, budget, and floor.</li>
+        <li>Ask Zama to list cWBNB and other Vanta wrappers in the protocol registry.</li>
+        <li>Add monitoring, pause, key rotation, and an incident runbook.</li>
+        <li>Ship the batched pool with fixed denominations before claiming full anonymity.</li>
+      </ul>
+    </main>
+  </div>
+
+  <footer>
+    Vanta on BNB. Code and docs live in the vanta-bnb repo. This page is static and collects no analytics.
+  </footer>
+</body>
+</html>

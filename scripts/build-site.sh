@@ -13,11 +13,13 @@ cd "$(dirname "$0")/.."
 APP_TARBALL_URL=${APP_TARBALL_URL:-https://github.com/maxxexee/vanta-mobile/releases/download/web-build/vanta-web-dist.tgz}
 
 rm -rf dist
-mkdir -p dist/app
+mkdir -p dist/app dist/docs
 
 cp index.html dist/index.html
+cp -R docs/. dist/docs/
 curl -fsSL "$APP_TARBALL_URL" | tar -xz -C dist/app
 
 test -f dist/index.html || { echo "no landing page in dist/" >&2; exit 1; }
 test -f dist/app/index.html || { echo "no wallet in dist/app/" >&2; exit 1; }
-echo "built the landing page and the wallet into dist/app"
+test -f dist/docs/index.html || { echo "no docs page in dist/docs/" >&2; exit 1; }
+echo "built the landing page, the docs page, and the wallet into dist/app"
