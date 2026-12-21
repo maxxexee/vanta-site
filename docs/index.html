@@ -206,7 +206,7 @@
     <main>
       <h1>Vanta SDK on BNB</h1>
       <p class="lead">Private payments and private swap links for BNB Chain. Balances and amounts stay encrypted with Zama FHE. Vanta adds a confidential BNB wrapper, sponsored relayers, and Nym transport so any app can plug in.</p>
-      <div class="status">Testnet. The wallet, VantaSwap, cWBNB wrapper, and VantaForwarder are live on BSC testnet. The SDK package and relayer service are built and tested; the relayer runs locally and is not publicly hosted yet. The Nym transport is in build. Implemented in the SDK today: createVanta, token resolve and wrap helpers, direct and relayed pay.send, pay.quote, and request links. Swap calls and Nym transport are on the roadmap.</div>
+      <div class="status">Testnet. The wallet, VantaSwap, cWBNB wrapper, and VantaForwarder are live on BSC testnet. The SDK package and relayer service are built and tested; the relayer runs locally and is not publicly hosted yet. The Nym transport is live in the SDK; a relayed cUSDC send ran end to end through Nym on 2026-12-21. The browser wallet still sends direct. Implemented in the SDK today: createVanta, token resolve and wrap helpers, direct and relayed pay.send, pay.quote, request links, and nymTransport. Swap calls and the browser wallet Nym toggle are on the roadmap.</div>
 
       <h2 id="modes">Modes</h2>
       <p>Vanta has two ways to move money. Same contracts, same swap, one mode flag in the SDK.</p>
@@ -409,6 +409,7 @@ curl -s http://localhost:8787/quote</code></pre>
         <li>Zama KMS decryption is asynchronous. Unwrap can take 10 to 30 seconds to finalize.</li>
         <li>cWBNB is a Vanta wrapper, not a Zama-registered wrapper, until Zama lists it.</li>
         <li>Web push delivery goes through the browser push service outside the mixnet. That is a clearnet exception in the Nym report.</li>
+        <li>The browser wallet still sends directly. The SDK Nym transport is live and tested. Zama FHE key and CRS files come from S3 direct and are listed in the Nym report.</li>
         <li>A relayer sees the signed request and can censor. Use more than one.</li>
       </ul>
 
