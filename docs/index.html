@@ -206,7 +206,7 @@
     <main>
       <h1>Vanta SDK on BNB</h1>
       <p class="lead">Private payments and private swap links for BNB Chain. Balances and amounts stay encrypted with Zama FHE. Vanta adds a confidential BNB wrapper, sponsored relayers, and Nym transport so any app can plug in.</p>
-      <div class="status">Testnet. The wallet, VantaSwap, and the cWBNB wrapper are live on BSC testnet. The SDK package, forwarder, relayer, and Nym transport are in build. This page is the v0 interface they are built against.</div>
+      <div class="status">Testnet. The wallet, VantaSwap, cWBNB wrapper, and VantaForwarder are live on BSC testnet. The SDK package and relayer service are built and tested; the relayer runs locally and is not publicly hosted yet. The Nym transport is in build. Implemented in the SDK today: createVanta, token resolve and wrap helpers, direct and relayed pay.send, pay.quote, and request links. Swap calls and Nym transport are on the roadmap.</div>
 
       <h2 id="modes">Modes</h2>
       <p>Vanta has two ways to move money. Same contracts, same swap, one mode flag in the SDK.</p>
@@ -229,8 +229,8 @@
 
 const vanta = createVanta({
   chain: 'bsc-testnet',
-  rpcUrl: 'https://bsc-testnet-dataseed.bnbchain.org',
-  transport: 'direct', // or nym()
+  rpcUrl: 'https://bsc-testnet-dataseed.bnbchain.org', // optional
+  account,             // viem account that signs for the user
   relayerUrl: '',      // set to enable Relayed mode
   mode: 'confidential',
 })
@@ -329,19 +329,21 @@ const unwrapped = await vanta.tokens.unwrapToNative('0.05')</code></pre>
 
       <h2 id="deploy">Deploy your own relayer</h2>
       <p>The relayer is a small Node service. Full runbook: <code>docs/RELAYER.md</code> in the repo.</p>
-      <pre><code>cp .env.example .env
-# Set RELAYER_PRIVATE_KEY, RPC_URL, FORWARDER_ADDRESS, CHAIN_ID=97,
-# ALLOWED_TOKENS, limits, and optional DATABASE_URL.
-node src/server.js</code></pre>
+      <pre><code>cd relayer
+npm ci
+cp .env.example .env
+# Set RELAYER_PRIVATE_KEY and FORWARDER_ADDRESS. Keep .env out of git.
+npm start   # loads .env when present</code></pre>
       <pre><code>curl -s http://localhost:8787/healthz
 curl -s http://localhost:8787/status
 curl -s http://localhost:8787/quote</code></pre>
       <pre><code>const vanta = createVanta({
   chain: 'bsc-testnet',
-  rpcUrl: '...',
+  account,
   relayerUrl: 'http://localhost:8787',
   mode: 'relayed',
 })</code></pre>
+      <p>For the wallet, set <code>VITE_VANTA_RELAYER_URL=http://localhost:8787</code> before <code>npm run dev</code> or the build. The send sheet then shows Direct and Relayed options.</p>
       <table>
         <tr><th>Name</th><th>Meaning</th><th>Default</th></tr>
         <tr><td><code>CHAIN_ID</code></td><td>Chain to serve</td><td><code>97</code></td></tr>
@@ -355,7 +357,7 @@ curl -s http://localhost:8787/quote</code></pre>
         <tr><td><code>RELAYER_MIN_BALANCE_WEI</code></td><td>Balance floor</td><td>set by operator</td></tr>
         <tr><td><code>RELAYER_PAUSED</code></td><td><code>1</code> stops new relays</td><td><code>0</code></td></tr>
         <tr><td><code>RELAYER_TRUST_PROXY</code></td><td>Trust platform proxy headers</td><td><code>0</code></td></tr>
-        <tr><td><code>DATABASE_URL</code></td><td>Nonce, budget, rate store</td><td>optional</td></tr>
+        <tr><td><code>RELAYER_STATE_FILE</code></td><td>JSON file for budget and quota state</td><td>optional (memory only)</td></tr>
         <tr><td><code>PORT</code></td><td>Listen port</td><td><code>8787</code></td></tr>
       </table>
       <ul>
@@ -394,7 +396,7 @@ curl -s http://localhost:8787/quote</code></pre>
         <tr><td>VantaSwap</td><td><code>0x4f50a3C1B74684FBb31f76F36fc76a6d28BBF64E</code></td><td><span class="tag live">live</span></td></tr>
         <tr><td>cWBNB wrapper</td><td><code>0x1ED0442B77F0eD5Cfdd1f7923deF4D6939191d32</code> (Vanta wrapper; not Zama-listed; <a href="https://testnet.bscscan.com/address/0x1ED0442B77F0eD5Cfdd1f7923deF4D6939191d32#code">source verified</a>)</td><td><span class="tag live">live</span></td></tr>
         <tr><td>VantaForwarder</td><td><code>0x6867351681a5580CE25f3D4d44cbf23aaC890EDE</code> (allowlists cUSDC and cWBNB; <a href="https://testnet.bscscan.com/address/0x6867351681a5580CE25f3D4d44cbf23aaC890EDE#code">source verified</a>)</td><td><span class="tag live">live</span></td></tr>
-        <tr><td>Relayer</td><td>Deployment pending</td><td><span class="tag build">in build</span></td></tr>
+        <tr><td>Relayer</td><td>Built and tested locally (<code>relayer/</code>); not publicly hosted yet</td><td><span class="tag build">not hosted</span></td></tr>
       </table>
       <p>The old VantaSwap address <code>0x44c5669E2c21515845492c618DAb44566F0fbA67</code> is retired. Do not use it.</p>
 
