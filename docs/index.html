@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Vanta SDK on BNB</title>
-  <meta name="description" content="Vanta SDK for confidential payments on BNB Chain with Zama FHE. Wrap BNB and any ERC-20, use sponsored relayers, deploy your own relayer, and route traffic through Nym." />
+  <meta name="description" content="Vanta SDK and relayer API for confidential payments on BNB Chain with Zama FHE. Wrap BNB and any ERC-20, use sponsored relayers, deploy your own relayer, and route traffic through Nym." />
   <style>
     :root {
       --bg: #141416;
@@ -38,7 +38,7 @@
       backdrop-filter: blur(14px);
     }
     .bar {
-      max-width: 1120px;
+      max-width: 1160px;
       margin: 0 auto;
       padding: 16px 20px;
       display: flex;
@@ -50,11 +50,11 @@
     .bar nav { display: flex; gap: 16px; font-size: 14px; color: var(--muted); }
     .bar nav a { color: var(--muted); }
     .wrap {
-      max-width: 1120px;
+      max-width: 1160px;
       margin: 0 auto;
       padding: 36px 20px 80px;
       display: grid;
-      grid-template-columns: 230px minmax(0, 1fr);
+      grid-template-columns: 240px minmax(0, 1fr);
       gap: 44px;
     }
     aside {
@@ -62,9 +62,11 @@
       top: 76px;
       align-self: start;
       font-size: 13px;
+      max-height: calc(100vh - 100px);
+      overflow-y: auto;
     }
     aside p {
-      margin: 0 0 10px;
+      margin: 14px 0 6px;
       font-size: 11px;
       letter-spacing: 0.12em;
       text-transform: uppercase;
@@ -72,7 +74,7 @@
     }
     aside a {
       display: block;
-      padding: 5px 0;
+      padding: 4px 0;
       color: var(--muted);
     }
     aside a:hover { color: var(--ink); text-decoration: none; }
@@ -93,6 +95,11 @@
       margin: 30px 0 10px;
       font-size: 18px;
       letter-spacing: -0.01em;
+    }
+    h4 {
+      margin: 22px 0 8px;
+      font-size: 15px;
+      color: var(--muted);
     }
     p, li { color: #d4d4d8; }
     .lead { font-size: 19px; color: var(--muted); max-width: 720px; }
@@ -137,7 +144,7 @@
     th, td {
       text-align: left;
       vertical-align: top;
-      padding: 11px 12px;
+      padding: 10px 12px;
       border-bottom: 1px solid var(--line);
     }
     th { color: var(--muted); font-weight: 600; }
@@ -151,25 +158,26 @@
     }
     .tag.live { color: var(--green); background: rgba(52, 211, 153, 0.1); }
     .tag.build { color: var(--amber); background: rgba(251, 191, 36, 0.1); }
-    .card {
-      padding: 18px;
+    .note {
+      margin: 16px 0;
+      padding: 13px 15px;
       border: 1px solid var(--line);
-      border-radius: 14px;
+      border-radius: 12px;
       background: var(--panel);
+      font-size: 14px;
+      color: var(--muted);
     }
-    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
     footer {
-      max-width: 1120px;
+      max-width: 1160px;
       margin: 0 auto;
       padding: 24px 20px 50px;
       border-top: 1px solid var(--line);
       color: var(--dim);
       font-size: 13px;
     }
-    @media (max-width: 860px) {
+    @media (max-width: 900px) {
       .wrap { grid-template-columns: 1fr; gap: 20px; }
       aside { position: static; display: none; }
-      .grid { grid-template-columns: 1fr; }
       .bar nav { font-size: 12px; gap: 10px; }
     }
   </style>
@@ -188,25 +196,56 @@
 
   <div class="wrap">
     <aside>
-      <p>On this page</p>
+      <p>Overview</p>
+      <a href="#offers">What the SDK offers</a>
       <a href="#modes">Modes</a>
       <a href="#quickstart">Quickstart</a>
+      <a href="#config">Configuration</a>
+      <a href="#client">Client object</a>
+      <p>API reference</p>
+      <a href="#api-tokens">Tokens</a>
+      <a href="#api-pay">Pay</a>
+      <a href="#api-links">Links</a>
+      <a href="#api-exports">Standalone exports</a>
+      <a href="#errors">Error codes</a>
+      <a href="#relayer-api">Relayer HTTP API</a>
+      <p>Concepts</p>
       <a href="#bnb">Wrap BNB</a>
-      <a href="#any-token">Any token</a>
+      <a href="#any-token">Wrap any token</a>
       <a href="#zama">Zama verification</a>
-      <a href="#relayer">Why a relayer</a>
-      <a href="#fees">Fee leaks</a>
+      <a href="#relayer">Two relayers</a>
+      <a href="#why-relayer">Why a relayer</a>
+      <a href="#fees">Fees and leaks</a>
+      <a href="#nym">Nym transport</a>
+      <p>Operations</p>
       <a href="#deploy">Deploy a relayer</a>
       <a href="#privacy">Privacy matrix</a>
+      <a href="#use-cases">Use cases</a>
       <a href="#addresses">Contracts</a>
-      <a href="#limits">Limits</a>
-      <a href="#mainnet">Mainnet path</a>
+      <a href="#limits">Known limits</a>
+      <a href="#mainnet">Mainnet readiness</a>
     </aside>
 
     <main>
       <h1>Vanta SDK on BNB</h1>
-      <p class="lead">Private payments and private swap links for BNB Chain. Balances and amounts stay encrypted with Zama FHE. Vanta adds a confidential BNB wrapper, sponsored relayers, and Nym transport so any app can plug in.</p>
-      <div class="status">Testnet. The wallet, VantaSwap, cWBNB wrapper, and VantaForwarder are live on BSC testnet. The SDK package and relayer service are built and tested; the public testnet relayer is live at <code>https://vanta-relayer.brimble.app</code> (20 sends per user per day, 0.01 BNB daily budget). The Nym transport is live in the SDK and the browser wallet; a relayed cUSDC send ran end to end through Nym from the SDK on 2026-12-21 and from the wallet UI on 2026-12-22. Implemented in the SDK today: createVanta, token resolve and wrap helpers, direct and relayed pay.send, pay.quote, request links, and nymTransport. Swap calls remain on the roadmap.</div>
+      <p class="lead">Private payments for BNB Chain. Balances and amounts stay encrypted with Zama FHE. Vanta adds a confidential BNB wrapper, sponsored relayers, request links, and Nym transport so any app can plug in.</p>
+      <div class="status">Testnet. The wallet, VantaSwap, cWBNB wrapper, and VantaForwarder are live on BSC testnet (chain 97). The SDK package and relayer service are built and tested. The public testnet relayer is live at <code>https://vanta-relayer.brimble.app</code> (20 sends per user per day, 0.01 BNB daily budget). A relayed cUSDC send ran end to end through Nym from the SDK on 2026-12-21 and from the wallet UI on 2026-12-22. This page is the SDK and relayer API reference.</div>
+
+      <h2 id="offers">What the SDK offers</h2>
+      <table>
+        <tr><th>Capability</th><th>SDK entry point</th><th>Status</th></tr>
+        <tr><td>Confidential token send, direct</td><td><code>vanta.pay.send</code></td><td><span class="tag live">live</span></td></tr>
+        <tr><td>Confidential token send, sponsored</td><td><code>vanta.pay.send</code> with <code>mode: 'relayed'</code></td><td><span class="tag live">live</span></td></tr>
+        <tr><td>Relayer quote</td><td><code>vanta.pay.quote</code></td><td><span class="tag live">live</span></td></tr>
+        <tr><td>Native BNB to cWBNB</td><td><code>vanta.tokens.wrapNative</code></td><td><span class="tag live">live</span></td></tr>
+        <tr><td>cWBNB back to native BNB</td><td><code>vanta.tokens.unwrapToNative</code></td><td><span class="tag live">live</span></td></tr>
+        <tr><td>Any ERC-20 resolve and wrap check</td><td><code>vanta.tokens.resolve</code>, <code>wrap</code>, <code>unwrap</code></td><td><span class="tag live">live</span></td></tr>
+        <tr><td>Request payment link</td><td><code>buildRequestLink</code>, <code>parseRequestLink</code></td><td><span class="tag live">live</span></td></tr>
+        <tr><td>Privacy guarantee matrix</td><td><code>vanta.privacyMatrix()</code></td><td><span class="tag live">live</span></td></tr>
+        <tr><td>Network transport, direct or Nym</td><td><code>directTransport</code>, <code>nymTransport</code></td><td><span class="tag live">live</span></td></tr>
+        <tr><td>Swap calls</td><td><code>vanta.swap.*</code></td><td><span class="tag build">roadmap</span></td></tr>
+        <tr><td>Pots and gifts</td><td>wallet only</td><td><span class="tag build">roadmap</span></td></tr>
+      </table>
 
       <h2 id="modes">Modes</h2>
       <p>Vanta has two ways to move money. Same contracts, same swap, one mode flag in the SDK.</p>
@@ -217,21 +256,22 @@
         <tr><td>Zama fee</td><td>User or app</td><td>Relayer or app</td></tr>
         <tr><td>Amount</td><td>Encrypted</td><td>Encrypted</td></tr>
         <tr><td>Sender and receiver</td><td>Public</td><td>Public on chain unless a fresh account is used</td></tr>
-        <tr><td>Who the RPC sees</td><td>The user's IP</td><td>A Nym gateway IP</td></tr>
+        <tr><td>Who the RPC sees</td><td>The user's IP</td><td>A Nym gateway IP when Nym is on</td></tr>
         <tr><td>User needs BNB</td><td>Yes</td><td>No</td></tr>
         <tr><td>Relayer sees</td><td>Nothing</td><td>The signed request and the user address</td></tr>
       </table>
       <p>Confidential is the default. Relayed is for users who hold no BNB, or who do not want to be the fee payer. We do not call Relayed "Anonymous". Anonymous means sender, receiver, amount, asset, gas payer, and network identity are all hidden. Relayed hides the gas payer and the IP. The batched pool is the future step that hides the funding link.</p>
 
       <h2 id="quickstart">Quickstart</h2>
-      <p>The SDK is one ESM package. It works in the browser and in Node.</p>
-      <pre><code>import { createVanta } from '@vanta/sdk'
+      <p>The SDK is one ESM package. It works in the browser and in Node 24 or later. It lives in <code>sdk/</code> of the repo as <code>@vanta/sdk</code> and is marked private while the API is on testnet.</p>
+      <pre><code>import { createVanta, nymTransport } from '@vanta/sdk'
 
 const vanta = createVanta({
   chain: 'bsc-testnet',
   rpcUrl: 'https://bsc-testnet-dataseed.bnbchain.org', // optional
   account,             // viem account that signs for the user
   relayerUrl: 'https://vanta-relayer.brimble.app', // set to enable Relayed mode
+  transport: nymTransport(), // optional; default is direct
   mode: 'confidential',
 })
 
@@ -243,25 +283,383 @@ await vanta.ready()</code></pre>
   amount: '25',
 })</code></pre>
       <p>The SDK encrypts the amount for the cUSDC contract and the caller, submits the transaction, and waits for the receipt. The chain records that a transfer happened. It does not record the amount.</p>
-      <p>Create a private swap link:</p>
-      <pre><code>const link = await vanta.swap.create({
-  lockToken: 'cUSDC',
-  lockAmount: '10',
-  options: [
-    { token: 'cUSDC', ask: '12' },
-    { token: 'cWBNB', ask: '0.004' },
-  ],
-  expiry: '1d',
+      <p>Send without holding BNB:</p>
+      <pre><code>const quote = await vanta.pay.quote()   // read the fee and the relayer first
+const result = await vanta.pay.send({
+  token: 'cUSDC',
+  to: '0xRecipient',
+  amount: '25',
+  mode: 'relayed',
 })</code></pre>
-      <p>The maker locks an encrypted escrow. The asks and expiry are public so a taker knows what to pay. A taker pays one ask and receives the escrow. The compare and payout run inside FHE.</p>
+      <p>Build a request link:</p>
+      <pre><code>const link = vanta.links.buildRequestLink({
+  to: '0xReceiver',
+  amount: '25',
+  token: 'cUSDC',
+})
+const request = vanta.links.parseRequestLink(link)
+// { to: '0xReceiver...', amount: '25', token: 'cUSDC' }</code></pre>
+
+      <h2 id="config">Configuration</h2>
+      <p><code>createVanta(options)</code> takes one object. Only <code>account</code> is required.</p>
+      <table>
+        <tr><th>Option</th><th>Type</th><th>Default</th><th>Meaning</th></tr>
+        <tr><td><code>chain</code></td><td>string or number</td><td><code>'bsc-testnet'</code></td><td>Chain key or chain id. Only 97 is supported today.</td></tr>
+        <tr><td><code>rpcUrl</code></td><td>string</td><td>dataseed URL</td><td>JSON-RPC endpoint for reads, writes, and receipts.</td></tr>
+        <tr><td><code>account</code></td><td>viem account</td><td>required</td><td>Signs transactions and the EIP-712 relay request.</td></tr>
+        <tr><td><code>relayerUrl</code></td><td>string</td><td>none</td><td>Base URL of a Vanta relayer. Required for Relayed mode.</td></tr>
+        <tr><td><code>transport</code></td><td>transport object</td><td><code>directTransport()</code></td><td>Network seam for every request. Pass <code>nymTransport()</code> for the mixnet.</td></tr>
+        <tr><td><code>mode</code></td><td>string</td><td><code>'confidential'</code></td><td><code>confidential</code> or <code>relayed</code>. Default for <code>pay.send</code>.</td></tr>
+        <tr><td><code>publicClient</code></td><td>viem client</td><td>built from chain and RPC</td><td>Bring your own read client.</td></tr>
+        <tr><td><code>walletClient</code></td><td>viem client</td><td>built from account</td><td>Bring your own write client.</td></tr>
+        <tr><td><code>fheRelayer</code></td><td>Zama transport</td><td><code>web()</code> or <code>node()</code></td><td>Override the Zama SDK transport.</td></tr>
+      </table>
+      <p>A missing <code>account</code> throws <code>ACCOUNT_REQUIRED</code>. An unknown chain throws <code>UNKNOWN_CHAIN</code>. An unknown mode throws <code>BAD_MODE</code>.</p>
+
+      <h2 id="client">Client object</h2>
+      <table>
+        <tr><th>Member</th><th>Type</th><th>Meaning</th></tr>
+        <tr><td><code>chain</code></td><td>object</td><td>The chain entry: id, name, RPC, explorer, contract addresses.</td></tr>
+        <tr><td><code>address</code></td><td>string</td><td>Checksummed address of <code>account</code>.</td></tr>
+        <tr><td><code>mode</code></td><td>string</td><td>Current default mode.</td></tr>
+        <tr><td><code>setMode(mode)</code></td><td>function</td><td>Change the default mode. Throws <code>BAD_MODE</code> for an unknown value.</td></tr>
+        <tr><td><code>ready()</code></td><td>async function</td><td>Build the Zama client and return the client. The client is lazy.</td></tr>
+        <tr><td><code>tokens</code></td><td>object</td><td>Token helpers.</td></tr>
+        <tr><td><code>pay</code></td><td>object</td><td>Payment helpers.</td></tr>
+        <tr><td><code>links</code></td><td>object</td><td>Request link helpers.</td></tr>
+        <tr><td><code>privacyMatrix()</code></td><td>function</td><td>Returns the guarantee matrix for the current modes.</td></tr>
+      </table>
+
+      <h2 id="api-tokens">API reference: tokens</h2>
+
+      <h3><code>vanta.tokens.list()</code></h3>
+      <p>Returns the two built-in confidential tokens. It does not read the chain.</p>
+      <pre><code>[
+  { symbol: 'cUSDC', token: '0xbD87...9e78', underlying: '0xf468...24dc', source: 'zama' },
+  { symbol: 'cWBNB', token: '0x1ED0...1d32', underlying: '0xae13...a7cd', source: 'vanta' },
+]</code></pre>
+
+      <h3><code>vanta.tokens.resolve(underlying)</code></h3>
+      <p>Find the confidential wrapper for an ERC-20. It reads Zama's wrappers registry first.</p>
+      <table>
+        <tr><th>Parameter</th><th>Type</th><th>Meaning</th></tr>
+        <tr><td><code>underlying</code></td><td>address</td><td>The public ERC-20 or BEP-20 token address.</td></tr>
+      </table>
+      <table>
+        <tr><th>Returns</th><th>Type</th><th>Meaning</th></tr>
+        <tr><td><code>underlying</code></td><td>address</td><td>The public token.</td></tr>
+        <tr><td><code>wrapper</code></td><td>address</td><td>The confidential wrapper.</td></tr>
+        <tr><td><code>source</code></td><td><code>'zama'</code> or <code>'vanta'</code></td><td>Who deployed and listed the wrapper.</td></tr>
+        <tr><td><code>verified</code></td><td>boolean</td><td>True only when Zama's registry returns the wrapper as valid.</td></tr>
+        <tr><td><code>symbol</code></td><td>string</td><td>The wrapper symbol, for example <code>cWBNB</code>.</td></tr>
+        <tr><td><code>decimals</code></td><td>number</td><td>Wrapper decimals. At most 6.</td></tr>
+        <tr><td><code>rate</code></td><td>bigint</td><td>Units of underlying per wrapper unit. For cWBNB this is <code>1e12</code>.</td></tr>
+        <tr><td><code>underlyingDecimals</code></td><td>number</td><td>Decimals of the public token.</td></tr>
+        <tr><td><code>checks</code></td><td>object</td><td>Result of the metadata checks: <code>code</code>, <code>underlying</code>, <code>decimals</code>, <code>rate</code>.</td></tr>
+      </table>
+      <ul>
+        <li>Registry returns <code>[true, wrapper]</code>: returns the wrapper with source <code>zama</code> and <code>verified: true</code>.</li>
+        <li>Registry returns <code>[false, nonzero]</code>: throws <code>REVOKED_WRAPPER</code>. Do not bypass a revocation.</li>
+        <li>Registry returns <code>[false, zero]</code> for WBNB: returns the Vanta cWBNB wrapper with source <code>vanta</code> and <code>verified: false</code>.</li>
+        <li>Registry returns <code>[false, zero]</code> for any other token: throws <code>NO_WRAPPER</code>.</li>
+        <li>A bad address throws <code>BAD_ADDRESS</code>. A wrapper that fails a metadata check throws <code>BAD_WRAPPER</code>.</li>
+      </ul>
+
+      <h3><code>vanta.tokens.wrapNative(amount)</code></h3>
+      <p>Wrap native BNB into cWBNB in one transaction through <code>VantaBNBHelper</code>.</p>
+      <table>
+        <tr><th>Parameter</th><th>Type</th><th>Meaning</th></tr>
+        <tr><td><code>amount</code></td><td>string or number</td><td>BNB amount, for example <code>'0.05'</code>. Must be greater than zero.</td></tr>
+      </table>
+      <p>Steps in the helper call: deposit the BNB into WBNB, approve the wrapper for the rounded amount, call <code>wrapper.wrap(to, units)</code>, and send the dust WBNB (an amount not divisible by <code>rate()</code>) back to the caller. The helper holds no funds between calls and has no owner. If a chain entry has no <code>bnbHelper</code>, the SDK falls back to two transactions: <code>WBNB.deposit</code>, then shield on the wrapper.</p>
+      <table>
+        <tr><th>Returns with the helper</th><th>Type</th><th>Meaning</th></tr>
+        <tr><td><code>txHash</code></td><td>hash</td><td>Helper wrap transaction.</td></tr>
+        <tr><td><code>amount</code></td><td>string</td><td>The amount as given.</td></tr>
+        <tr><td><code>symbol</code></td><td><code>'cWBNB'</code></td><td>Fixed.</td></tr>
+      </table>
+      <p>The fallback two-transaction path also returns <code>depositHash</code>. The wrap amount is public on chain. A bad or zero amount throws <code>BAD_AMOUNT</code>. A failed transaction throws <code>TX_FAILED</code>.</p>
+
+      <h3><code>vanta.tokens.unwrapToNative(amount)</code></h3>
+      <p>Unwrap cWBNB back to native BNB.</p>
+      <table>
+        <tr><th>Parameter</th><th>Type</th><th>Meaning</th></tr>
+        <tr><td><code>amount</code></td><td>string or number</td><td>cWBNB amount. Uses wrapper decimals, which is 6.</td></tr>
+      </table>
+      <p>Steps: unshield on the wrapper, wait for the receipt, read <code>rate()</code>, call <code>WBNB.withdraw(units * rate)</code>, wait for the receipt.</p>
+      <table>
+        <tr><th>Returns</th><th>Type</th><th>Meaning</th></tr>
+        <tr><td><code>txHash</code></td><td>hash</td><td>cWBNB unwrap transaction.</td></tr>
+        <tr><td><code>withdrawHash</code></td><td>hash</td><td>WBNB withdraw transaction.</td></tr>
+        <tr><td><code>amount</code></td><td>string</td><td>The amount as given.</td></tr>
+        <tr><td><code>symbol</code></td><td><code>'BNB'</code></td><td>Fixed.</td></tr>
+      </table>
+      <p>The unwrap amount is public when the protocol finalizes it. Zama unwrap is asynchronous and can take 10 to 30 seconds on testnet.</p>
+
+      <h3><code>vanta.tokens.wrap(underlying, amount)</code></h3>
+      <p>Wrap any ERC-20 that has a valid wrapper. Resolves the wrapper, converts with underlying decimals, and shields.</p>
+      <table>
+        <tr><th>Parameter</th><th>Type</th><th>Meaning</th></tr>
+        <tr><td><code>underlying</code></td><td>address</td><td>Public token address.</td></tr>
+        <tr><td><code>amount</code></td><td>string or number</td><td>Amount in underlying units, for example <code>'10'</code> USDC.</td></tr>
+      </table>
+      <p>Returns <code>{ txHash, amount, symbol, wrapper }</code>. Throws <code>REVOKED_WRAPPER</code>, <code>NO_WRAPPER</code>, <code>BAD_WRAPPER</code>, <code>BAD_AMOUNT</code>, or <code>TX_FAILED</code>.</p>
+
+      <h3><code>vanta.tokens.unwrap(token, amount)</code></h3>
+      <p>Unwrap a confidential token. The first argument is a symbol (<code>cUSDC</code>, <code>cWBNB</code>) or a wrapper address.</p>
+      <table>
+        <tr><th>Parameter</th><th>Type</th><th>Meaning</th></tr>
+        <tr><td><code>token</code></td><td>string</td><td>Token symbol or wrapper address.</td></tr>
+        <tr><td><code>amount</code></td><td>string or number</td><td>Amount in wrapper decimals.</td></tr>
+      </table>
+      <p>Returns <code>{ txHash, amount, wrapper }</code>. A bad token throws <code>BAD_TOKEN</code>. A failed transaction throws <code>TX_FAILED</code>.</p>
+
+      <h2 id="api-pay">API reference: pay</h2>
+
+      <h3><code>vanta.pay.send({ token, to, amount, mode })</code></h3>
+      <p>Send a confidential token. This is the main call of the SDK.</p>
+      <table>
+        <tr><th>Parameter</th><th>Type</th><th>Default</th><th>Meaning</th></tr>
+        <tr><td><code>token</code></td><td>string</td><td><code>'cUSDC'</code></td><td>Symbol (<code>cUSDC</code>, <code>cWBNB</code>) or wrapper address.</td></tr>
+        <tr><td><code>to</code></td><td>address</td><td>required</td><td>Recipient address.</td></tr>
+        <tr><td><code>amount</code></td><td>string or number</td><td>required</td><td>Amount in token units, for example <code>'25'</code> or <code>'0.01'</code>.</td></tr>
+        <tr><td><code>mode</code></td><td>string</td><td><code>vanta.mode</code></td><td><code>confidential</code> or <code>relayed</code>. Overrides the default for this call.</td></tr>
+      </table>
+      <h4>Direct mode returns</h4>
+      <table>
+        <tr><th>Field</th><th>Type</th><th>Meaning</th></tr>
+        <tr><td><code>mode</code></td><td><code>'confidential'</code></td><td>Fixed.</td></tr>
+        <tr><td><code>token</code></td><td>address</td><td>Wrapper address.</td></tr>
+        <tr><td><code>to</code></td><td>address</td><td>Checksummed recipient.</td></tr>
+        <tr><td><code>amount</code></td><td>string</td><td>The amount as given.</td></tr>
+        <tr><td><code>symbol</code></td><td>string</td><td>The token argument.</td></tr>
+        <tr><td><code>txHash</code></td><td>hash</td><td>Transfer transaction.</td></tr>
+        <tr><td><code>confirmed</code></td><td>boolean</td><td>True after a successful receipt.</td></tr>
+      </table>
+      <h4>Relayed mode returns</h4>
+      <table>
+        <tr><th>Field</th><th>Type</th><th>Meaning</th></tr>
+        <tr><td><code>mode</code></td><td><code>'relayed'</code></td><td>Fixed.</td></tr>
+        <tr><td><code>token</code>, <code>to</code>, <code>amount</code>, <code>symbol</code></td><td>same as direct</td><td></td></tr>
+        <tr><td><code>txHash</code></td><td>hash</td><td>Forwarder transaction sent by the relayer.</td></tr>
+        <tr><td><code>gasUsed</code></td><td>string</td><td>Gas used by the relayed transaction.</td></tr>
+        <tr><td><code>confirmed</code></td><td>boolean</td><td>True after a successful receipt.</td></tr>
+        <tr><td><code>relayer</code></td><td>address</td><td>Relayer that paid the gas.</td></tr>
+        <tr><td><code>operatorTx</code></td><td>hash or null</td><td>One-time <code>setOperator</code> transaction, or null when the forwarder is already an operator.</td></tr>
+        <tr><td><code>quote</code></td><td>object</td><td>The quote used for the request.</td></tr>
+        <tr><td><code>request</code></td><td>object</td><td>The EIP-712 request that was signed.</td></tr>
+      </table>
+      <h4>Relayed mode steps</h4>
+      <ol>
+        <li>Read the quote from the relayer.</li>
+        <li>Call <code>isOperator(user, forwarder)</code> on the token. If false, send <code>setOperator(forwarder, now + 365 days)</code> and wait for the receipt.</li>
+        <li>Encrypt the amount for the token as target and the forwarder as caller.</li>
+        <li>Read the forwarder nonce for the user.</li>
+        <li>Sign the EIP-712 request into the next 600 seconds.</li>
+        <li>POST the request, proof, and signature to the relayer.</li>
+        <li>Wait for the receipt.</li>
+      </ol>
+      <p>Errors: <code>BAD_ADDRESS</code> for a bad recipient, <code>BAD_TOKEN</code>, <code>BAD_AMOUNT</code>, <code>BAD_MODE</code>, <code>RELAYER_NOT_CONFIGURED</code> when <code>relayerUrl</code> is missing, <code>QUOTE_EXPIRED</code>, <code>RELAYER_UNREACHABLE</code>, <code>RELAYER_PAUSED</code>, <code>BAD_QUOTE</code>, <code>RELAYER_ERROR</code>, or a relayer error code. Any relayed error code from the table below is passed through in <code>VantaError.code</code>.</p>
+
+      <h3><code>vanta.pay.quote()</code></h3>
+      <p>Read the relayer sponsorship quote. Returns the JSON from <code>GET /quote</code> after checking <code>chainId</code>, <code>forwarder</code>, <code>feeAmount</code>, <code>paused</code>, <code>relayer</code>, and <code>expiresAt</code>.</p>
+      <table>
+        <tr><th>Field</th><th>Type</th><th>Meaning</th></tr>
+        <tr><td><code>action</code></td><td><code>'transfer'</code></td><td>Fixed for now.</td></tr>
+        <tr><td><code>chainId</code></td><td>number</td><td>97.</td></tr>
+        <tr><td><code>forwarder</code></td><td>address</td><td>The VantaForwarder the relayer uses.</td></tr>
+        <tr><td><code>relayer</code></td><td>address</td><td>The relayer address that pays gas.</td></tr>
+        <tr><td><code>feeAmount</code></td><td>string</td><td><code>'0'</code> in this build. Sponsored only.</td></tr>
+        <tr><td><code>feeToken</code></td><td>address</td><td>Zero address while sponsored.</td></tr>
+        <tr><td><code>expiresAt</code></td><td>number</td><td>Unix seconds.</td></tr>
+        <tr><td><code>paused</code></td><td>boolean</td><td>True stops relayed sends.</td></tr>
+        <tr><td><code>limits</code></td><td>object</td><td>Caps: maxGas, gasPriceWei, maxFeeWei, dayBudgetWei, minBalanceWei, perUserDailyCount, rateLimitPerMin, maxDeadlineSeconds.</td></tr>
+      </table>
+      <p>Throws <code>RELAYER_NOT_CONFIGURED</code>, <code>RELAYER_UNREACHABLE</code>, <code>RELAYER_ERROR</code>, <code>BAD_QUOTE</code>, <code>RELAYER_PAUSED</code>.</p>
+
+      <h2 id="api-links">API reference: links</h2>
+
+      <h3><code>vanta.links.buildRequestLink({ to, amount, token, base })</code></h3>
+      <p>Build a payment request link. The link carries the receiver address, an optional amount, and the token. The amount stays in the link until the payer sends. It is not on chain until then.</p>
+      <table>
+        <tr><th>Parameter</th><th>Type</th><th>Default</th><th>Meaning</th></tr>
+        <tr><td><code>to</code></td><td>address</td><td>required</td><td>Receiver address.</td></tr>
+        <tr><td><code>amount</code></td><td>string</td><td>empty</td><td>Optional amount, a positive decimal.</td></tr>
+        <tr><td><code>token</code></td><td>string</td><td><code>'cUSDC'</code></td><td><code>cUSDC</code> or <code>cWBNB</code>.</td></tr>
+        <tr><td><code>base</code></td><td>string</td><td><code>https://vanta-mobile.xyz/app/</code></td><td>App URL to attach the query to.</td></tr>
+      </table>
+      <p>Query parameters: <code>pay</code> (receiver), <code>a</code> (amount, optional), <code>k</code> (token). Throws <code>BAD_ADDRESS</code>, <code>BAD_REQUEST</code>, <code>BAD_AMOUNT</code>.</p>
+      <pre><code>buildRequestLink({ to, amount: '25', token: 'cUSDC' })
+// https://vanta-mobile.xyz/app/?pay=0x...&amp;a=25&amp;k=cUSDC</code></pre>
+
+      <h3><code>vanta.links.parseRequestLink(input)</code></h3>
+      <p>Parse a request link back into <code>{ to, amount, token }</code>.</p>
+      <table>
+        <tr><th>Input problem</th><th>Error code</th></tr>
+        <tr><td>Not a URL</td><td><code>BAD_LINK</code></td></tr>
+        <tr><td>Missing or invalid receiver</td><td><code>BAD_LINK</code></td></tr>
+        <tr><td>Unsupported token</td><td><code>BAD_LINK</code></td></tr>
+        <tr><td>Non-positive or non-decimal amount</td><td><code>BAD_LINK</code></td></tr>
+      </table>
+
+      <h2 id="api-exports">Standalone exports</h2>
+      <p>These are exported from <code>@vanta/sdk</code> for apps that build their own client.</p>
+      <table>
+        <tr><th>Export</th><th>Purpose</th></tr>
+        <tr><td><code>createVanta</code></td><td>Build the client.</td></tr>
+        <tr><td><code>VantaError</code></td><td>Error class with <code>code</code>, <code>message</code>, and <code>cause</code>.</td></tr>
+        <tr><td><code>CHAINS</code>, <code>getChain</code></td><td>Chain table and lookup.</td></tr>
+        <tr><td><code>directTransport</code>, <code>nymTransport</code></td><td>Transport objects.</td></tr>
+        <tr><td><code>buildRequestLink</code>, <code>parseRequestLink</code></td><td>Request link helpers.</td></tr>
+        <tr><td><code>privacyMatrix</code>, <code>MODES</code></td><td>Guarantee matrix and mode definitions.</td></tr>
+        <tr><td><code>toUnits</code>, <code>fromUnits</code>, <code>checkWrapperMetadata</code></td><td>Amount conversion and wrapper checks.</td></tr>
+        <tr><td><code>EIP712_TYPES</code>, <code>relayDomain</code></td><td>EIP-712 schema and domain.</td></tr>
+        <tr><td><code>assertQuote</code>, <code>fetchQuote</code></td><td>Quote validation and fetch.</td></tr>
+        <tr><td><code>buildRelayRequest</code>, <code>signRelayRequest</code>, <code>verifyRelaySignature</code></td><td>Relay request helpers.</td></tr>
+        <tr><td><code>toWireRequest</code>, <code>postRelay</code></td><td>JSON form and POST helper.</td></tr>
+      </table>
+      <p><code>toUnits(amount, decimals)</code> parses a decimal string into integer units and throws <code>BAD_AMOUNT</code> on a bad value or too many decimals. <code>fromUnits</code> goes the other way. <code>checkWrapperMetadata</code> throws <code>BAD_WRAPPER</code> when the wrapper address is empty, the underlying does not match, wrapper decimals exceed 6, the underlying has fewer decimals than the wrapper, or <code>rate()</code> does not equal <code>10^(underlyingDecimals - wrapperDecimals)</code>.</p>
+
+      <h2 id="errors">Error codes</h2>
+      <p>All SDK failures throw <code>VantaError</code>. The <code>code</code> value is stable. The message is for the user. The <code>cause</code> keeps the original error for logs.</p>
+      <table>
+        <tr><th>Code</th><th>When</th></tr>
+        <tr><td><code>ACCOUNT_REQUIRED</code></td><td><code>createVanta</code> was called without an account.</td></tr>
+        <tr><td><code>UNKNOWN_CHAIN</code></td><td>The chain key or id is not supported.</td></tr>
+        <tr><td><code>BAD_MODE</code></td><td>The mode is not <code>confidential</code> or <code>relayed</code>.</td></tr>
+        <tr><td><code>BAD_REQUEST</code></td><td>A required field has a bad shape.</td></tr>
+        <tr><td><code>BAD_ADDRESS</code></td><td>An EVM address is invalid.</td></tr>
+        <tr><td><code>BAD_TOKEN</code></td><td>The token symbol or address is unknown.</td></tr>
+        <tr><td><code>BAD_AMOUNT</code></td><td>The amount is not a positive decimal, has too many decimals, or is zero.</td></tr>
+        <tr><td><code>BAD_WRAPPER</code></td><td>A wrapper failed a metadata or code check.</td></tr>
+        <tr><td><code>REVOKED_WRAPPER</code></td><td>Zama's registry marks this wrapper as revoked.</td></tr>
+        <tr><td><code>NO_WRAPPER</code></td><td>No wrapper exists for this token.</td></tr>
+        <tr><td><code>TX_FAILED</code></td><td>A transaction receipt reported a revert.</td></tr>
+        <tr><td><code>RELAYER_NOT_CONFIGURED</code></td><td>Relayed mode was used without <code>relayerUrl</code>.</td></tr>
+        <tr><td><code>RELAYER_UNREACHABLE</code></td><td>The transport could not reach the relayer.</td></tr>
+        <tr><td><code>RELAYER_ERROR</code></td><td>The relayer returned a non-OK response with no error body.</td></tr>
+        <tr><td><code>RELAYER_PAUSED</code></td><td>The quote says the relayer is paused.</td></tr>
+        <tr><td><code>BAD_QUOTE</code></td><td>The quote is missing, not JSON, or does not match the chain, forwarder, or terms.</td></tr>
+        <tr><td><code>QUOTE_EXPIRED</code></td><td>The quote expiry is too close or already passed.</td></tr>
+        <tr><td><code>BAD_RELAY_RESPONSE</code></td><td>The relayer returned no valid transaction hash.</td></tr>
+        <tr><td><code>CLEARNET_BLOCKED</code></td><td>A host outside the allowlist was called while a mixnet transport is active.</td></tr>
+        <tr><td><code>BAD_URL</code></td><td>A URL could not be parsed for the transport.</td></tr>
+        <tr><td><code>NYM_UNAVAILABLE</code></td><td><code>@nymproject/mix-fetch</code> is not installed.</td></tr>
+        <tr><td><code>BAD_LINK</code></td><td>A request link is not a valid Vanta link.</td></tr>
+      </table>
+
+      <h2 id="relayer-api">Relayer HTTP API</h2>
+      <p>The relayer is a small Node service. Full runbook: <code>docs/RELAYER.md</code>. The public testnet instance is <code>https://vanta-relayer.brimble.app</code> (20 sends per user per day, 0.01 BNB daily budget).</p>
+      <p>Base URL: <code>http://localhost:8787</code> for a local run. CORS allows the configured origin (the public testnet relayer allows <code>*</code>). <code>OPTIONS</code> returns 204.</p>
+      <table>
+        <tr><th>Method</th><th>Path</th><th>Auth</th><th>Purpose</th></tr>
+        <tr><td>GET</td><td><code>/healthz</code></td><td>public</td><td>Liveness. No RPC call.</td></tr>
+        <tr><td>GET</td><td><code>/status</code></td><td>public</td><td>Address, chain, forwarder, pause flag, allowlist, balance flag, limits.</td></tr>
+        <tr><td>GET</td><td><code>/quote</code></td><td>public</td><td>Sponsorship quote with expiry.</td></tr>
+        <tr><td>GET</td><td><code>/echo</code></td><td>public</td><td>Observed caller IP. Used for the Nym IP compare.</td></tr>
+        <tr><td>GET</td><td><code>/tx/:hash</code></td><td>public</td><td>Receipt status for a submitted transaction.</td></tr>
+        <tr><td>POST</td><td><code>/relay</code></td><td>signed request</td><td>Validate and submit one forwarder request.</td></tr>
+        <tr><td>POST</td><td><code>/sweep</code></td><td>user ERC-20 approval</td><td>Pay gas to sweep the user's public ERC-20 into their confidential balance. Needs <code>SWEEP_HELPER_ADDRESS</code>.</td></tr>
+      </table>
+
+      <h3>GET <code>/healthz</code></h3>
+      <p>Response: <code>{ "ok": true }</code>.</p>
+
+      <h3>GET <code>/status</code></h3>
+      <p>Response fields: <code>ok</code>, <code>address</code> (relayer address), <code>chainId</code>, <code>forwarder</code>, <code>paused</code>, <code>allowedTokens</code> (address array), <code>balance</code> (<code>ok</code>, <code>low</code>, or <code>unknown</code>), <code>limits</code> (same object as in <code>/quote</code>). It never returns a secret or a full balance.</p>
+
+      <h3>GET <code>/quote</code></h3>
+      <pre><code>{
+  "action": "transfer",
+  "chainId": 97,
+  "forwarder": "0x6867351681a5580CE25f3D4d44cbf23aaC890EDE",
+  "relayer": "0x499D722636f201F2eB19952964168755d5acdc37",
+  "feeAmount": "0",
+  "feeToken": "0x0000000000000000000000000000000000000000",
+  "expiresAt": 1700000000,
+  "paused": false,
+  "limits": {
+    "maxGas": "800000",
+    "gasPriceWei": "100000000",
+    "maxFeeWei": "100000000000000",
+    "dayBudgetWei": "10000000000000000",
+    "minBalanceWei": "10000000000000000",
+    "perUserDailyCount": "20",
+    "rateLimitPerMin": 30,
+    "maxDeadlineSeconds": 900
+  }
+}</code></pre>
+
+      <h3>GET <code>/echo</code></h3>
+      <p>Response: <code>{ "ip": "1.2.3.4" }</code>. The IP comes from <code>X-Forwarded-For</code> when <code>RELAYER_TRUST_PROXY=1</code>, otherwise from the socket. It is not stored.</p>
+
+      <h3>POST <code>/sweep</code></h3>
+      <p>Body: <code>{ "wrapper": "0x...", "from": "0x...", "amount": "1000000" }</code>. The relayer calls <code>VantaSweepHelper.sweep(wrapper, from, amount)</code>. The helper credits <code>from</code> into the user's own confidential balance, so no signature is needed; the user's ERC-20 approval to the helper is the consent. Requires <code>SWEEP_HELPER_ADDRESS</code> on the relayer (otherwise <code>SWEEP_NOT_CONFIGURED</code>). Same allowlist, caps, quota, rate limit, budget, and floor as <code>/relay</code>. Response shape matches <code>/relay</code>: <code>{ txHash, status, gasUsed }</code>.</p>
+
+      <h3>GET <code>/tx/:hash</code></h3>
+      <p><code>hash</code> must be <code>0x</code> plus 64 hex characters. Response: <code>{ txHash, ...receipt }</code> with the receipt fields from the chain adapter, for example <code>found</code>, <code>status</code>, <code>gasUsed</code>, <code>blockNumber</code>. Errors: <code>BAD_HASH</code> (400), <code>TX_NOT_FOUND</code> (404).</p>
+
+      <h3>POST <code>/relay</code></h3>
+      <p>Request body:</p>
+      <pre><code>{
+  "request": {
+    "chainId": 97,
+    "forwarder": "0x...",
+    "token": "0x...",
+    "from": "0x...",
+    "to": "0x...",
+    "encryptedAmount": "0x...",
+    "nonce": "12",
+    "deadline": 1800000000,
+    "feeAmount": "0",
+    "feeToken": "0x0000000000000000000000000000000000000000",
+    "relayer": "0x..."
+  },
+  "inputProof": "0x...",
+  "signature": "0x..."
+}</code></pre>
+      <p>Body limit is 32 KB by default. Proof limit is 64 KB by default. The EIP-712 domain is <code>name: "VantaForwarder"</code>, <code>version: "1"</code>, <code>chainId</code>, and <code>verifyingContract: forwarder</code>. The <code>RelayRequest</code> fields are in the order shown for <code>request</code>.</p>
+      <p>Checks run in this order: rate limit, body parse, static checks (pause, chain, forwarder, allowlist, fee is zero, deadline in range), per-user quota, signature, on-chain nonce, gas estimate and cap, per-request fee cap, daily budget and balance floor, then submit. The nonce is marked used before the external call. Do not retry a submitted transaction with a new nonce.</p>
+      <p>Success response:</p>
+      <pre><code>{ "txHash": "0x...", "status": "success", "gasUsed": "593926" }</code></pre>
+      <p>Error response shape: <code>{ "error": { "code": "...", "message": "..." } }</code>.</p>
+      <table>
+        <tr><th>HTTP</th><th>Code</th><th>Meaning</th></tr>
+        <tr><td>400</td><td><code>BAD_REQUEST</code></td><td>A field has a bad shape.</td></tr>
+        <tr><td>400</td><td><code>BAD_JSON</code></td><td>Body is empty or not JSON.</td></tr>
+        <tr><td>400</td><td><code>WRONG_CHAIN</code></td><td>Chain id does not match the relayer.</td></tr>
+        <tr><td>400</td><td><code>WRONG_FORWARDER</code></td><td>Forwarder does not match the relayer.</td></tr>
+        <tr><td>400</td><td><code>TOKEN_NOT_ALLOWED</code></td><td>Token is not on the allowlist.</td></tr>
+        <tr><td>400</td><td><code>FEE_NOT_SUPPORTED</code></td><td><code>feeAmount</code> is not zero. This relayer is sponsored only.</td></tr>
+        <tr><td>400</td><td><code>EXPIRED</code></td><td>Deadline has passed.</td></tr>
+        <tr><td>400</td><td><code>DEADLINE_TOO_FAR</code></td><td>Deadline is beyond the max window.</td></tr>
+        <tr><td>400</td><td><code>BAD_SIGNATURE</code></td><td>Signature does not recover the <code>from</code> address.</td></tr>
+        <tr><td>400</td><td><code>SIMULATION_FAILED</code></td><td>The request would revert on chain.</td></tr>
+        <tr><td>400</td><td><code>GAS_ABOVE_CAP</code></td><td>Estimate or gas limit is above <code>RELAYER_MAX_GAS</code>.</td></tr>
+        <tr><td>400</td><td><code>FEE_ABOVE_CAP</code></td><td>Projected fee is above <code>RELAYER_MAX_FEE_WEI</code>.</td></tr>
+        <tr><td>400</td><td><code>BAD_HASH</code></td><td>Transaction hash format is wrong on <code>/tx</code>.</td></tr>
+        <tr><td>404</td><td><code>NOT_FOUND</code></td><td>Unknown route.</td></tr>
+        <tr><td>404</td><td><code>TX_NOT_FOUND</code></td><td>No receipt for that hash.</td></tr>
+        <tr><td>409</td><td><code>NONCE_MISMATCH</code></td><td><code>nonce</code> is not the next nonce for <code>from</code> on chain.</td></tr>
+        <tr><td>413</td><td><code>BODY_TOO_LARGE</code></td><td>Body is above 32 KB.</td></tr>
+        <tr><td>429</td><td><code>RATE_LIMITED</code></td><td>Too many requests from this IP in one minute.</td></tr>
+        <tr><td>429</td><td><code>USER_QUOTA_EXCEEDED</code></td><td>User hit the daily relay count.</td></tr>
+        <tr><td>502</td><td><code>SUBMIT_FAILED</code></td><td>The relayer could not submit the transaction.</td></tr>
+        <tr><td>502</td><td><code>TX_FAILED</code></td><td>The relayed transaction reverted.</td></tr>
+        <tr><td>502</td><td><code>TX_UNKNOWN</code></td><td>Transaction was sent and the status is unknown.</td></tr>
+        <tr><td>503</td><td><code>PAUSED</code></td><td>The relayer is paused.</td></tr>
+        <tr><td>503</td><td><code>DAY_BUDGET_EXCEEDED</code></td><td>Daily BNB budget is spent.</td></tr>
+        <tr><td>503</td><td><code>LOW_BALANCE</code></td><td>Balance would drop below the floor.</td></tr>
+        <tr><td>500</td><td><code>INTERNAL</code></td><td>Unexpected server error.</td></tr>
+      </table>
 
       <h2 id="bnb">Wrap BNB</h2>
       <p>Zama wrappers accept ERC-20 tokens, not native BNB. The path is <code>native BNB -&gt; WBNB -&gt; cWBNB</code>.</p>
       <ul>
         <li>WBNB is the public wrapped BNB token.</li>
         <li>cWBNB is an ERC-7984 confidential wrapper over WBNB.</li>
-        <li>Wrap: <code>WBNB.deposit{value: amount}()</code>, approve the wrapper, call <code>wrapper.wrap(to, amount)</code>. Vanta also ships a helper that does this in one transaction.</li>
-        <li>Unwrap: <code>wrapper.unwrap(...)</code>, wait for the public decryption, call <code>finalizeUnwrap</code>, then <code>WBNB.withdraw(amount)</code>.</li>
+        <li>Wrap: one transaction through <code>VantaBNBHelper</code> (<code>WBNB.deposit</code>, approve the wrapper, <code>wrapper.wrap</code>, dust refund). The SDK calls the helper inside <code>wrapNative</code>. Without a helper it falls back to two transactions.</li>
+        <li>Unwrap: unshield on the wrapper, wait for the public decryption, then <code>WBNB.withdraw</code>. The SDK does this inside <code>unwrapToNative</code>.</li>
       </ul>
       <p>The wrapper caps confidential tokens at 6 decimals. WBNB has 18 decimals, so the wrapper uses <code>rate() = 1e12</code> and <code>decimals() = 6</code>. One WBNB mints one cWBNB. An amount that is not a multiple of the rate rounds down, and the excess WBNB is refunded. Always read <code>rate()</code> and <code>decimals()</code> instead of assuming them.</p>
       <pre><code>// Public step: the wrap amount is visible on chain. Say so in the UI.
@@ -272,15 +670,15 @@ const unwrapped = await vanta.tokens.unwrapToNative('0.05')</code></pre>
       <p>Public in this path: the depositor address, the wrap amount, the unwrap amount, and the timing. Encrypted: the cWBNB balance and every cWBNB transfer after the wrap. The batched pool is the planned fix for the public entry and exit amounts.</p>
 
       <h2 id="any-token">Wrap any token</h2>
-      <p>A confidential token has two sources. The SDK checks Zama's registry first, then the Vanta wrapper registry.</p>
+      <p>A confidential token has two sources. The SDK checks Zama's registry first, then the Vanta wrapper.</p>
       <pre><code>const token = await vanta.tokens.resolve('0xTokenAddress')
 // { underlying, wrapper, source: 'zama' | 'vanta', verified, decimals, rate, symbol }</code></pre>
       <ol>
         <li>Source <code>zama</code>: Zama's owner has registered a wrapper for the token. The SDK uses it.</li>
-        <li>Source <code>vanta</code>: Zama has no wrapper for the token. Vanta's wrapper factory can deploy an ERC-7984 wrapper over the ERC-20. The SDK labels it <code>vanta</code>, not <code>zama</code>.</li>
+        <li>Source <code>vanta</code>: Zama has no wrapper for the token. A Vanta wrapper can be used. The SDK labels it <code>vanta</code>, not <code>zama</code>.</li>
         <li>Revoked wrapper: the registry returns <code>[false, wrapper]</code>. Treat it as no valid wrapper. Do not bypass a revocation.</li>
       </ol>
-      <p>Before a wrap, the SDK checks that wrapper code exists, <code>underlying()</code> matches the token, <code>decimals()</code> is at most 6, <code>rate()</code> equals <code>10^(underlyingDecimals - wrapperDecimals)</code>, the Zama registry does not report a revocation, and the Vanta factory emitted a creation event for the pair. Tokens with non-standard ERC-20 behavior (fee on transfer, rebasing, unusual approvals) may not wrap cleanly. The SDK refuses a token when these checks fail.</p>
+      <p>Before a wrap, the SDK checks that wrapper code exists, <code>underlying()</code> matches the token, <code>decimals()</code> is at most 6, <code>rate()</code> equals <code>10^(underlyingDecimals - wrapperDecimals)</code>, and the Zama registry does not report a revocation. Tokens with non-standard ERC-20 behavior (fee on transfer, rebasing, unusual approvals) may not wrap cleanly. The SDK refuses a token when these checks fail.</p>
 
       <h2 id="zama">How Zama verifies a wrapper</h2>
       <p>Zama's wrapper registry is an owner-controlled contract. It maps an ERC-20 to its confidential wrapper and a validity flag.</p>
@@ -292,7 +690,19 @@ const unwrapped = await vanta.tokens.unwrapToNative('0.05')</code></pre>
       </ol>
       <p>On BSC testnet the registry is <code>0x84c5B9669b1BA109D31096c64AFEF1473Ac4Db43</code>. Only Zama's owner can register or revoke. Vanta cannot add cWBNB to Zama's registry by itself. Until Zama registers it, cWBNB is a Vanta wrapper with source <code>vanta</code>. The registry is the source of truth for Zama verification. A Vanta wrapper is never described as Zama-verified.</p>
 
-      <h2 id="relayer">Why a relayer is more than a gas tank</h2>
+      <h2 id="relayer">Two relayers, two jobs</h2>
+      <p>Vanta uses two different relayers. They do not overlap.</p>
+      <table>
+        <tr><th></th><th>Zama FHE relayer</th><th>Vanta relayer</th></tr>
+        <tr><td>Who runs it</td><td>Zama (hosted endpoint from <code>@zama-fhe/sdk/chains</code>)</td><td>Vanta or any app (<code>relayer/</code>)</td></tr>
+        <tr><td>What it covers</td><td>Input proof verification, user decryption, public decryption, key material URLs</td><td>BNB gas for a signed <code>VantaForwarder</code> request</td></tr>
+        <tr><td>Which chain it pays gas on</td><td>Zama Gateway chain</td><td>BSC</td></tr>
+        <tr><td>In our SDK</td><td>Built into <code>@zama-fhe/sdk</code> via <code>web()</code> or <code>node()</code></td><td><code>relayerUrl</code> option, used by <code>pay.send</code> in Relayed mode</td></tr>
+        <tr><td>Trust</td><td>Untrusted carrier. Results are KMS signed and verified</td><td>Untrusted for custody. It cannot change the signed request</td></tr>
+      </table>
+      <p>The SDK already includes the Zama FHE relayer. <code>createConfig</code> points the Zama SDK at the BSC testnet relayer for encryption, decryption, and key fetch. On mainnet, Zama's hosted relayer needs an API key and billing; a self-hosted relayer or grant may be needed. The Vanta relayer does not replace it.</p>
+
+      <h2 id="why-relayer">Why a relayer is more than a gas tank</h2>
       <p>Zama input proofs are bound to the caller and the target contract. A user encrypts an amount for cUSDC with themselves as the caller. If a relayer sends the transaction, the caller at cUSDC is the relayer, and the token rejects the proof.</p>
       <p>VantaForwarder solves this without taking custody:</p>
       <ol>
@@ -327,6 +737,19 @@ const unwrapped = await vanta.tokens.unwrapToNative('0.05')</code></pre>
       <p>Zama fee facts: the protocol fee is paid in <code>$ZAMA</code>, priced in USD, and 100% burned. It covers input proof verification, decryption, and ciphertext bridging, not FHE compute. The user, the app, or the relayer can pay it. The Zama litepaper lists initial ranges (input proof verification $0.005 to $0.50, decryption $0.001 to $0.10, bridging $0.01 to $1) and says they can change. BSC mainnet, when Zama launches it: <code>ZAMA_OFT_BNB</code> <code>0x6907A5986C4950Bdaf2F81828Ec0737ce787519f</code>, gateway <code>PROTOCOL_PAYMENT</code> <code>0x7E179E45E5fe0a21015Be25185363B4F2F2F7e89</code>. BSC testnet: Zama docs do not state whether a fee is charged and list no BSC testnet <code>$ZAMA</code> token. Our live testnet transfers show no fee payment line. Ask Zama to confirm before writing a testnet fee number.</p>
       <p>Still public in Relayed mode: the on-chain transaction, the addresses involved, the timing, and the relayer's involvement. The relayer can censor a request. Running more than one relayer is the resilience answer. A public fee payment can link a user to the relayer. Sponsorship is the stronger privacy choice. The batched pool is the longer-term answer for the funding link.</p>
 
+      <h2 id="nym">Nym transport</h2>
+      <p>Every SDK request goes through one transport object. <code>directTransport()</code> uses <code>fetch</code>. <code>nymTransport()</code> routes the same requests through the Nym mixnet with <code>@nymproject/mix-fetch</code>.</p>
+      <ul>
+        <li>RPC reads and writes use the transport. viem gets a <code>fetchFn</code> that calls <code>transport.request</code>.</li>
+        <li>Relayer calls (<code>/quote</code>, <code>/relay</code>) use the transport.</li>
+        <li>Zama SDK calls use global fetch. On a Nym transport the SDK bridges global fetch while each Zama call runs. Only allowlisted hosts are reachable: the Zama relayer, the key verification endpoints, and the configured RPC host. Any other host throws <code>CLEARNET_BLOCKED</code>.</li>
+        <li>Exception: the Zama FHE public key and CRS are 4.6 MB static files on S3. The CRS download stalls over the mixnet, so <code>zama-mpc-*.s3.*.amazonaws.com</code> stays on direct fetch. The Nym report lists this as a clearnet exception.</li>
+        <li><code>scripts/check-transport.mjs</code> fails the lint if code in <code>web/</code> or <code>sdk/</code> calls fetch, XMLHttpRequest, sendBeacon, or viem <code>http()</code> outside a transport module.</li>
+        <li>Nym hides the source IP and timing from the destination. It does not encrypt the request for the server. The Nym gateway can see the destination and the request body. Nym does not hide on-chain addresses.</li>
+        <li>Nym adds latency. Measured numbers and the full flow list are in <code>docs/NYM-REPORT.md</code>.</li>
+      </ul>
+      <p>The browser wallet uses the same seam (<code>web/core/transport.js</code>). Direct is the default; Settings has a <b>Nym network routing</b> switch. In Nym mode RPC, relayer, price API, and Zama calls use the mixnet, and Zama encryption runs on the page thread so the fetch bridge can see it. Direct mode keeps the Zama worker.</p>
+
       <h2 id="deploy">Deploy your own relayer</h2>
       <p>The relayer is a small Node service. Full runbook: <code>docs/RELAYER.md</code> in the repo.</p>
       <pre><code>cd relayer
@@ -347,7 +770,7 @@ curl -s http://localhost:8787/quote</code></pre>
       <table>
         <tr><th>Name</th><th>Meaning</th><th>Default</th></tr>
         <tr><td><code>CHAIN_ID</code></td><td>Chain to serve</td><td><code>97</code></td></tr>
-        <tr><td><code>RPC_URL</code></td><td>BSC testnet RPC (dataseed; publicnode rejected a send with <code>txpool is full</code>)</td><td><code>https://bsc-testnet-dataseed.bnbchain.org</code></td></tr>
+        <tr><td><code>RPC_URL</code></td><td>BSC testnet RPC</td><td><code>https://bsc-testnet-dataseed.bnbchain.org</code></td></tr>
         <tr><td><code>RELAYER_PRIVATE_KEY</code></td><td>Relayer key. Keep it secret.</td><td>required</td></tr>
         <tr><td><code>FORWARDER_ADDRESS</code></td><td>VantaForwarder contract</td><td>required</td></tr>
         <tr><td><code>ALLOWED_TOKENS</code></td><td>Comma-separated token addresses</td><td>cUSDC, cWBNB</td></tr>
@@ -385,6 +808,15 @@ curl -s http://localhost:8787/quote</code></pre>
       </table>
       <p>"Direct or Nym" means the app chooses the transport. Nym hides the IP and timing from the destination. The gateway still sees the destination and request content. Nym does not encrypt for the server and does not hide on-chain addresses. No privacy claim is absolute. FHE protects values, not metadata. The relayer protects the gas payer, not identity. The mixnet protects the network source, not the request body.</p>
 
+      <h2 id="use-cases">Use cases</h2>
+      <ul>
+        <li>Private payout run: an app sends many confidential transfers. Each amount is hidden. Use Relayed mode so the app pays gas and users need no BNB.</li>
+        <li>Checkout link: an app publishes a request link from <code>buildRequestLink</code>. The payer opens the app with the link, sees the receiver and amount, and pays. The amount stays off chain until paid.</li>
+        <li>Gasless onboarding: a new user with zero BNB receives cUSDC and sends it through a relayer. The first operator approval still costs BNB, so fund that once or use a smart account later.</li>
+        <li>Private treasury move: move cUSDC or cWBNB between addresses with hidden amounts. The addresses stay public.</li>
+        <li>Mixnet deployment: pass <code>nymTransport()</code> so RPC and relayer requests leave via a gateway IP rather than the user IP.</li>
+      </ul>
+
       <h2 id="addresses">Contracts on BSC testnet</h2>
       <table>
         <tr><th>Item</th><th>Address</th><th>Status</th></tr>
@@ -395,8 +827,10 @@ curl -s http://localhost:8787/quote</code></pre>
         <tr><td>Zama wrappers registry</td><td><code>0x84c5B9669b1BA109D31096c64AFEF1473Ac4Db43</code></td><td><span class="tag live">live</span></td></tr>
         <tr><td>VantaSwap</td><td><code>0x4f50a3C1B74684FBb31f76F36fc76a6d28BBF64E</code></td><td><span class="tag live">live</span></td></tr>
         <tr><td>cWBNB wrapper</td><td><code>0x1ED0442B77F0eD5Cfdd1f7923deF4D6939191d32</code> (Vanta wrapper; not Zama-listed; <a href="https://testnet.bscscan.com/address/0x1ED0442B77F0eD5Cfdd1f7923deF4D6939191d32#code">source verified</a>)</td><td><span class="tag live">live</span></td></tr>
+        <tr><td>VantaBNBHelper</td><td><code>0x0C7Cf707dd202b13886a6bFD4dF05c5E5cc25637</code> (one-transaction native BNB to cWBNB helper; <a href="https://testnet.bscscan.com/address/0x0C7Cf707dd202b13886a6bFD4dF05c5E5cc25637#code">source verified</a>)</td><td><span class="tag live">live</span></td></tr>
+        <tr><td>VantaSweepHelper</td><td><code>0x6d75a28922aa004a41e522ea5ecbf91625e88580</code> (relayer-paid public ERC-20 sweep helper; allowlists cUSDC and cWBNB; <a href="https://testnet.bscscan.com/address/0x6d75a28922aa004a41e522ea5ecbf91625e88580#code">source verified</a>)</td><td><span class="tag live">live</span></td></tr>
         <tr><td>VantaForwarder</td><td><code>0x6867351681a5580CE25f3D4d44cbf23aaC890EDE</code> (allowlists cUSDC and cWBNB; <a href="https://testnet.bscscan.com/address/0x6867351681a5580CE25f3D4d44cbf23aaC890EDE#code">source verified</a>)</td><td><span class="tag live">live</span></td></tr>
-        <tr><td>Relayer</td><td>Built and tested locally (<code>relayer/</code>); not publicly hosted yet</td><td><span class="tag build">not hosted</span></td></tr>
+        <tr><td>Relayer</td><td><a href="https://vanta-relayer.brimble.app">vanta-relayer.brimble.app</a> (public testnet; 20 sends per user per day, 0.01 BNB daily budget; run your own from <code>relayer/</code>)</td><td><span class="tag live">live</span></td></tr>
       </table>
       <p>The old VantaSwap address <code>0x44c5669E2c21515845492c618DAb44566F0fbA67</code> is retired. Do not use it.</p>
 
@@ -411,17 +845,23 @@ curl -s http://localhost:8787/quote</code></pre>
         <li>Web push delivery goes through the browser push service outside the mixnet. That is a clearnet exception in the Nym report.</li>
         <li>The browser wallet Nym switch starts in direct mode. If the Nym tunnel fails to start on a bad gateway, reload the page and turn the switch on again. Zama FHE key and CRS files come from S3 direct and are listed in the Nym report.</li>
         <li>A relayer sees the signed request and can censor. Use more than one.</li>
+        <li>The public testnet relayer has a small quota and a 0.01 BNB daily budget. It is not an unlimited faucet. Quota counters are in memory and reset when the service restarts (set <code>RELAYER_STATE_FILE</code> to keep them).</li>
+        <li>SDK <code>swap</code>, <code>pots</code>, and <code>gifts</code> methods are not exported yet. The wallet has pots, gifts, and swap; the SDK has payments, tokens, and request links.</li>
       </ul>
 
-      <h2 id="mainnet">Mainnet path</h2>
-      <ul>
-        <li>Switch the chain config when Zama launches on BNB mainnet.</li>
-        <li>Audit VantaForwarder, the cWBNB wrapper, and the helper. Keep ownership on a multisig.</li>
-        <li>Fund the relayer in BNB and the Zama fee token. Default to an app-funded relayer for the app's own users, or a small free quota per user. Do not run an unlimited public faucet. Set caps, budget, per-user quota, and floor. Measure the Zama fee first.</li>
-        <li>Ask Zama to list cWBNB and other Vanta wrappers in the protocol registry.</li>
-        <li>Add monitoring, pause, key rotation, and an incident runbook.</li>
-        <li>Ship the batched pool with fixed denominations before claiming full anonymity.</li>
-      </ul>
+      <h2 id="mainnet">Mainnet readiness</h2>
+      <p>The code is ready to point at BNB mainnet when Zama ships. Zama on BNB mainnet is planned for Q1 2027. Do not claim it is live before then.</p>
+      <ol>
+        <li>Add the <code>bsc</code> chain entry with its addresses to <code>sdk/src/chains.js</code> and <code>web/core/config.js</code>. Keep testnet as a separate key.</li>
+        <li>Confirm the Zama protocol fee in <code>$ZAMA</code> and its mainnet addresses from the Zama docs. Measure the fee on a real mainnet transfer before setting budgets.</li>
+        <li>Audit VantaForwarder, the cWBNB wrapper, VantaBNBHelper, and the VantaSwap contract. Keep owner and pause rights on a multisig.</li>
+        <li>Fund the relayer in BNB and the Zama fee token. Default to an app-funded relayer for the app's own users, or a small free quota per user. Enforce the gas cap, daily budget, balance floor, per-user quota, rate limit, allowlist, and pause switch. Set <code>RELAYER_STATE_FILE</code> on a persistent volume so quotas survive restarts. Never run an unlimited public faucet.</li>
+        <li>Ask Zama to list cWBNB and other Vanta wrappers in the protocol registry. Keep the <code>source: vanta</code> label until then.</li>
+        <li>Watch the relayer balance and error rate. Keep a pause runbook and a key rotation procedure.</li>
+        <li>Ship the batched shield and unshield pool with fixed denominations before claiming full anonymity.</li>
+        <li>Run the full testnet flow on a clean browser profile and a second device. Keep the Nym report current.</li>
+        <li>Keep the transport bypass guard in lint and CI so no call can skip the transport.</li>
+      </ol>
     </main>
   </div>
 
