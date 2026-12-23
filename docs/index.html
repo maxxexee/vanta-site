@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Vanta SDK on BNB</title>
   <meta name="description" content="Vanta SDK and relayer API for confidential payments on BNB Chain with Zama FHE. Wrap BNB and any ERC-20, use sponsored relayers, deploy your own relayer, and route traffic through Nym." />
+  <link rel="alternate" type="text/plain" title="llms.txt for AI agents" href="/docs/llms.txt" />
   <style>
     :root {
       --bg: #141416;
@@ -246,6 +247,73 @@
       color: var(--muted);
     }
     .note strong { color: var(--ink); }
+    .chat {
+      margin: 18px 0;
+      padding: 16px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: var(--panel);
+    }
+    .chat-log {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 460px;
+      overflow-y: auto;
+      margin-bottom: 12px;
+    }
+    .chat-log:empty { display: none; }
+    .chat-msg {
+      max-width: 92%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 14px;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+    .chat-msg a { color: var(--accent); }
+    .chat-msg.user {
+      align-self: flex-end;
+      background: rgba(167, 139, 250, 0.16);
+      border: 1px solid rgba(167, 139, 250, 0.3);
+      color: var(--ink);
+    }
+    .chat-msg.bot {
+      align-self: flex-start;
+      background: #101012;
+      border: 1px solid var(--line);
+      color: #d4d4d8;
+    }
+    .chat-msg.error { color: #fca5a5; border-color: rgba(248, 113, 113, 0.35); }
+    .chat-form { display: flex; gap: 8px; }
+    .chat-form input {
+      flex: 1;
+      min-width: 0;
+      height: 42px;
+      padding: 0 12px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: #101012;
+      color: var(--ink);
+      font: inherit;
+      font-size: 14px;
+    }
+    .chat-form input:focus { outline: 2px solid rgba(167, 139, 250, 0.45); outline-offset: 1px; }
+    .chat-form button {
+      height: 42px;
+      padding: 0 16px;
+      border: 0;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #141416;
+      font: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .chat-form button:disabled { opacity: 0.55; cursor: default; }
+    .chat-hint { margin: 10px 0 0; color: var(--dim); font-size: 12px; }
     footer {
       max-width: 1160px;
       margin: 0 auto;
@@ -287,6 +355,7 @@
       <a href="#architecture">Architecture</a>
       <a href="#modes">Modes</a>
       <a href="#identity">Private identity</a>
+      <a href="#ai">AI chat</a>
       <a href="#quickstart">Quickstart</a>
       <a href="#config">Configuration</a>
       <a href="#client">Client object</a>
@@ -366,15 +435,27 @@
       <p>Confidential is the default. Relayed is for users who hold no BNB, or who do not want to be the fee payer. We do not call Relayed "Anonymous". Anonymous means sender, receiver, amount, asset, gas payer, and network identity are all hidden. Relayed hides the gas payer and the IP. The batched pool is the future step that hides the funding link.</p>
 
       <h2 id="identity">Private identity and receive</h2>
-      <p>Vanta hides amounts and assets on chain today. It does not hide who sends or who receives. Every wallet has one EVM address, and that address is public whenever it pays, receives, wraps, or unwraps. Do not call this a private identity.</p>
+      <p>A wallet has one EVM address. That address is its private identity: the cUSDC and cWBNB balances are encrypted under it with Zama FHE, and only the address owner can decrypt them. The same address receives every payment and stays the same for the life of the wallet. It is not one-time and does not rotate.</p>
+      <p>The address is public on chain. Anyone can see which address paid which, when, and which token moved. FHE hides the amounts and assets. Do not call this an anonymous identity.</p>
       <table>
         <tr><th>Question</th><th>Today</th><th>Planned or not built</th></tr>
-        <tr><td>Receive address</td><td>One EVM address per wallet. Request links carry that address and an optional amount off chain.</td><td>A one-time receive address derived from the wallet key is a design note only. No name system or <code>.vanta</code> names exist.</td></tr>
+        <tr><td>Receive address</td><td>One EVM address per wallet, the same address for every payment. Request links carry that address and an optional amount off chain.</td><td>No name system or <code>.vanta</code> names exist.</td></tr>
         <tr><td>Sender and receiver</td><td>Public on chain for every transfer, swap, pot, gift, and sweep.</td><td>A batched shield and unshield pool with notes and nullifiers, described in <code>docs/POOL.md</code>. No pool contract exists yet.</td></tr>
-        <tr><td>Request link</td><td>The link holds receiver address, optional amount, and token. Opening it prefills Send. The amount stays off chain until paid, but the receiver address is still public when paid.</td><td>Link expiry or one-time addresses are not built.</td></tr>
+        <tr><td>Request link</td><td>The link holds receiver address, optional amount, and token. Opening it prefills Send. The amount stays off chain until paid, but the receiver address is still public when paid.</td><td>Link expiry is not built.</td></tr>
         <tr><td>Fair claim</td><td>Confidential amounts and assets. Network source hidden when Nym is on.</td><td>Use the word Anonymous only after a pool is live with a real anonymity set, notes, and nullifiers.</td></tr>
       </table>
       <div class="note"><strong>Identity rule:</strong> FHE protects values, not metadata. The relayer protects the gas payer, not identity. Nym protects the network source, not the request body. On-chain sender and receiver stay public until the pool exists.</div>
+
+      <h2 id="ai">AI chat</h2>
+      <p>Ask a question about Vanta. The assistant reads the Vanta docs and answers right here on this page.</p>
+      <div class="chat">
+        <div class="chat-log" id="ai-chat-log" aria-live="polite"></div>
+        <form class="chat-form" id="ai-chat-form">
+          <input id="ai-chat-input" name="q" type="text" maxlength="600" autocomplete="off" placeholder="Ask about Vanta, for example: how does Relayed mode hide the gas payer?" aria-label="Question for the Vanta docs assistant" required />
+          <button id="ai-chat-send" type="submit">Ask</button>
+        </form>
+        <p class="chat-hint">Powered by DeepWiki. Do not share private keys or seed phrases. For anything critical, check the docs on this page.</p>
+      </div>
 
       <h2 id="flows">How value moves</h2>
       <p>Shield and unshield are the public edges of the system. The private send in the middle hides the amount and asset, and Direct or Relayed changes who pays the BNB gas. Request links sit on the receiving side: the link carries the details until the payer sends.</p>
@@ -960,7 +1041,7 @@ curl -s http://localhost:8787/quote</code></pre>
       <ul>
         <li>Testnet only. Tokens are test mocks. Zama on BNB mainnet is planned for Q1 2027.</li>
         <li>Wrap and unwrap amounts are public. The pool is a stretch goal.</li>
-        <li>Sender and receiver addresses are public on chain. There is no private identity, one-time receive address, or name system yet. The pool is a design only.</li>
+        <li>Sender and receiver addresses are public on chain. The wallet's EVM address is its persistent private identity, the address that holds the encrypted balance. There is no name system yet. The pool is a design only.</li>
         <li>The forwarder needs one operator approval transaction from the user. It costs BNB. The smart account path removes it later.</li>
         <li>Zama KMS decryption is asynchronous. Unwrap can take 10 to 30 seconds to finalize.</li>
         <li>cWBNB is a Vanta wrapper, not a Zama-registered wrapper, until Zama lists it.</li>
@@ -990,5 +1071,103 @@ curl -s http://localhost:8787/quote</code></pre>
   <footer>
     Vanta on BNB. Code and docs live in the vanta-bnb repo. This page is static and collects no analytics.
   </footer>
+  <script>
+    (() => {
+      const REPO = 'maxxexee/vanta-site'
+      const ENDPOINT = 'https://mcp.deepwiki.com/mcp'
+      const RULES = [
+        'You are the docs assistant for Vanta on BNB. Answer for hackathon judges and developers.',
+        'Use only the Vanta repository. Answer in 2 to 5 short sentences. No hype.',
+        'Never call Relayed mode Anonymous.',
+        'Never say Nym hides content or on-chain addresses. Nym hides the network source only.',
+        'Never say the relayer makes a first send or first sweep cost no BNB. One-time approvals cost BNB.',
+        'Never call a Vanta wrapper Zama-verified. cWBNB is a Vanta wrapper and is not in the Zama registry.',
+        'Never say BNB mainnet is live. Zama on BNB mainnet is planned for Q1 2027.',
+        'Never say the wallet hides sender or receiver addresses. Address privacy needs the pool, which is design only.',
+        'Never print or invent keys, seed phrases, or test keys.',
+        'If the answer is not in the repository, say: not covered in the Vanta docs or repository.',
+      ].join(' ')
+
+      const form = document.getElementById('ai-chat-form')
+      const input = document.getElementById('ai-chat-input')
+      const button = document.getElementById('ai-chat-send')
+      const log = document.getElementById('ai-chat-log')
+
+      function addMessage(kind, text) {
+        const bubble = document.createElement('div')
+        bubble.className = `chat-msg ${kind}`
+        bubble.textContent = text
+        log.append(bubble)
+        log.scrollTop = log.scrollHeight
+        return bubble
+      }
+
+      function parseSse(raw) {
+        for (const line of raw.split('\n')) {
+          if (!line.startsWith('data:')) continue
+          try {
+            const message = JSON.parse(line.slice(5).trim())
+            if (message && message.id === 1) return message
+          } catch {
+            // Skip a partial line.
+          }
+        }
+        return null
+      }
+
+      async function askDeepWiki(question) {
+        const response = await fetch(ENDPOINT, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json, text/event-stream' },
+          body: JSON.stringify({
+            jsonrpc: '2.0',
+            id: 1,
+            method: 'tools/call',
+            params: {
+              name: 'ask_wiki_question',
+              arguments: { repoName: REPO, question: `${RULES} Question: ${question}` },
+            },
+          }),
+        })
+        if (!response.ok) throw new Error(`DeepWiki returned HTTP ${response.status}`)
+        const message = parseSse(await response.text())
+        if (!message) throw new Error('DeepWiki returned an unexpected response.')
+        if (message.error) throw new Error(message.error.message || 'DeepWiki error')
+        const result = message.result || {}
+        const text = (result.content || []).map((part) => part.text || '').join('\n').trim()
+        if (!text) throw new Error('DeepWiki returned an empty answer.')
+        if (result.isError) throw new Error(text)
+        return text
+      }
+
+      function showAnswer(bubble, text) {
+        bubble.textContent = text.replace(/\n*View this search on DeepWiki:[\s\S]*$/i, '').trim()
+      }
+
+      form.addEventListener('submit', async (event) => {
+        event.preventDefault()
+        const question = input.value.trim()
+        if (!question || button.disabled) return
+        input.value = ''
+        button.disabled = true
+        addMessage('user', question)
+        const bubble = addMessage('bot', 'Thinking...')
+        try {
+          showAnswer(bubble, await askDeepWiki(question))
+        } catch (err) {
+          const message = err?.message || ''
+          bubble.classList.add('error')
+          if (/not found|not indexed/i.test(message)) {
+            bubble.textContent = 'DeepWiki has not indexed the Vanta docs yet. Try again soon, or read the docs on this page.'
+          } else {
+            bubble.textContent = 'Could not get an answer from DeepWiki. Read the docs on this page, or try again.'
+          }
+        } finally {
+          button.disabled = false
+          input.focus()
+        }
+      })
+    })()
+  </script>
 </body>
 </html>
