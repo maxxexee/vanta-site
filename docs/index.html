@@ -21,11 +21,15 @@
     html { scroll-behavior: smooth; }
     body {
       margin: 0;
-      background: var(--bg);
+      background:
+        radial-gradient(900px 440px at 72% -90px, rgba(139, 92, 246, 0.16), transparent 70%),
+        radial-gradient(700px 360px at 16% -120px, rgba(56, 189, 248, 0.07), transparent 70%),
+        var(--bg);
       color: var(--ink);
       font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       line-height: 1.65;
       -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
     }
     a { color: var(--accent); text-decoration: none; }
     a:hover { text-decoration: underline; }
@@ -33,22 +37,43 @@
       position: sticky;
       top: 0;
       z-index: 10;
-      background: rgba(20, 20, 22, 0.9);
+      background: rgba(20, 20, 22, 0.82);
       border-bottom: 1px solid var(--line);
       backdrop-filter: blur(14px);
     }
     .bar {
       max-width: 1160px;
       margin: 0 auto;
-      padding: 16px 20px;
+      padding: 14px 20px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 16px;
     }
-    .brand { color: var(--ink); font-weight: 700; letter-spacing: -0.02em; }
-    .bar nav { display: flex; gap: 16px; font-size: 14px; color: var(--muted); }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--ink);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .brand:hover { text-decoration: none; }
+    .brand svg { display: block; }
+    .bar nav { display: flex; align-items: center; gap: 18px; font-size: 14px; color: var(--muted); }
     .bar nav a { color: var(--muted); }
+    .pill-link {
+      display: inline-flex;
+      align-items: center;
+      height: 36px;
+      padding: 0 16px;
+      border-radius: 999px;
+      background: var(--ink);
+      color: #141416 !important;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .pill-link:hover { text-decoration: none; opacity: 0.92; }
     .wrap {
       max-width: 1160px;
       margin: 0 auto;
@@ -57,6 +82,7 @@
       grid-template-columns: 240px minmax(0, 1fr);
       gap: 44px;
     }
+    main { min-width: 0; }
     aside {
       position: sticky;
       top: 76px;
@@ -90,6 +116,7 @@
       font-size: 28px;
       line-height: 1.2;
       letter-spacing: -0.03em;
+      scroll-margin-top: 84px;
     }
     h3 {
       margin: 30px 0 10px;
@@ -103,14 +130,65 @@
     }
     p, li { color: #d4d4d8; }
     .lead { font-size: 19px; color: var(--muted); max-width: 720px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 22px 0 4px; }
+    .chips span {
+      padding: 5px 11px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--muted);
+      font-size: 12px;
+    }
     .status {
-      margin: 24px 0 8px;
-      padding: 14px 16px;
-      border: 1px solid rgba(255, 191, 36, 0.3);
-      border-radius: 12px;
-      background: rgba(251, 191, 36, 0.07);
+      margin: 20px 0 8px;
+      padding: 15px 18px;
+      border: 1px solid rgba(255, 191, 36, 0.28);
+      border-radius: 16px;
+      background: rgba(251, 191, 36, 0.06);
       color: #fde68a;
       font-size: 14px;
+    }
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin: 22px 0 8px;
+    }
+    .card {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 16px 18px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: var(--panel);
+      color: var(--ink);
+      transition: border-color 120ms ease, transform 120ms ease;
+    }
+    .card:hover { border-color: rgba(167, 139, 250, 0.45); text-decoration: none; transform: translateY(-1px); }
+    .card-kicker {
+      color: var(--accent);
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+    .card strong { font-size: 15px; }
+    .card span:last-child { color: var(--muted); font-size: 12.5px; line-height: 1.5; }
+    .diagram {
+      margin: 18px 0;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: #101012;
+      overflow: hidden;
+    }
+    .diagram img { display: block; width: 100%; height: auto; border-radius: 10px; }
+    .diagram figcaption {
+      margin: 10px 4px 2px;
+      color: var(--muted);
+      font-size: 12.5px;
+      line-height: 1.5;
     }
     .status code { color: #fde68a; }
     code, pre {
@@ -160,13 +238,14 @@
     .tag.build { color: var(--amber); background: rgba(251, 191, 36, 0.1); }
     .note {
       margin: 16px 0;
-      padding: 13px 15px;
+      padding: 14px 16px;
       border: 1px solid var(--line);
-      border-radius: 12px;
+      border-radius: 16px;
       background: var(--panel);
       font-size: 14px;
       color: var(--muted);
     }
+    .note strong { color: var(--ink); }
     footer {
       max-width: 1160px;
       margin: 0 auto;
@@ -176,20 +255,27 @@
       font-size: 13px;
     }
     @media (max-width: 900px) {
-      .wrap { grid-template-columns: 1fr; gap: 20px; }
+      .wrap { grid-template-columns: minmax(0, 1fr); gap: 20px; }
       aside { position: static; display: none; }
       .bar nav { font-size: 12px; gap: 10px; }
+      .cards { grid-template-columns: 1fr; }
+      table { display: block; overflow-x: auto; }
+      th, td { padding: 8px; }
+      code { overflow-wrap: anywhere; }
     }
   </style>
 </head>
 <body>
   <header>
     <div class="bar">
-      <a class="brand" href="/">Vanta</a>
+      <a class="brand" href="/">
+        <svg width="26" height="18" viewBox="0 0 26 18" aria-hidden="true"><rect x="0" y="0" width="10" height="18" rx="5" fill="#f4f4f5"/><rect x="16" y="0" width="10" height="18" rx="5" fill="#f4f4f5"/></svg>
+        Vanta
+      </a>
       <nav>
         <a href="/">Home</a>
         <a href="/docs/">Docs</a>
-        <a href="/app/">Open app</a>
+        <a class="pill-link" href="/app/">Open app</a>
       </nav>
     </div>
   </header>
@@ -198,7 +284,9 @@
     <aside>
       <p>Overview</p>
       <a href="#offers">What the SDK offers</a>
+      <a href="#architecture">Architecture</a>
       <a href="#modes">Modes</a>
+      <a href="#identity">Private identity</a>
       <a href="#quickstart">Quickstart</a>
       <a href="#config">Configuration</a>
       <a href="#client">Client object</a>
@@ -210,6 +298,7 @@
       <a href="#errors">Error codes</a>
       <a href="#relayer-api">Relayer HTTP API</a>
       <p>Concepts</p>
+      <a href="#flows">How value moves</a>
       <a href="#bnb">Wrap BNB</a>
       <a href="#any-token">Wrap any token</a>
       <a href="#zama">Zama verification</a>
@@ -229,7 +318,14 @@
     <main>
       <h1>Vanta SDK on BNB</h1>
       <p class="lead">Private payments for BNB Chain. Balances and amounts stay encrypted with Zama FHE. Vanta adds a confidential BNB wrapper, sponsored relayers, request links, and Nym transport so any app can plug in.</p>
-      <div class="status">Testnet. The wallet, VantaSwap, cWBNB wrapper, and VantaForwarder are live on BSC testnet (chain 97). The SDK package and relayer service are built and tested. The public testnet relayer is live at <code>https://vanta-relayer.brimble.app</code> (20 sends per user per day, 0.01 BNB daily budget). A relayed cUSDC send ran end to end through Nym from the SDK on 2026-12-21 and from the wallet UI on 2026-12-22. This page is the SDK and relayer API reference.</div>
+      <div class="chips"><span>BSC testnet · chain 97</span><span>Zama FHE</span><span>Nym mixnet</span><span>SDK + relayer</span></div>
+      <div class="status">Testnet. The wallet, VantaSwap, cWBNB wrapper, VantaBNBHelper, VantaSweepHelper, and VantaForwarder are live on BSC testnet (chain 97). The SDK package and relayer service are built and tested. The public testnet relayer is live at <code>https://vanta-relayer.brimble.app</code> (20 sends per user per day, 0.01 BNB daily budget) and serves <code>/relay</code> and <code>/sweep</code>. A relayed cUSDC send ran end to end through Nym from the SDK on 2026-12-21 and from the wallet UI on 2026-12-22. This page is the SDK and relayer API reference.</div>
+
+      <div class="cards">
+        <a class="card" href="#quickstart"><span class="card-kicker">Build</span><strong>SDK quickstart</strong><span>Create a client, wrap BNB, and send direct or relayed.</span></a>
+        <a class="card" href="#privacy"><span class="card-kicker">Understand</span><strong>Privacy guarantees</strong><span>See what is hidden, what is public, and what Nym covers.</span></a>
+        <a class="card" href="#deploy"><span class="card-kicker">Operate</span><strong>Run a relayer</strong><span>Deploy the gas sponsor with caps, quotas, and a pause switch.</span></a>
+      </div>
 
       <h2 id="offers">What the SDK offers</h2>
       <table>
@@ -247,6 +343,13 @@
         <tr><td>Pots and gifts</td><td>wallet only</td><td><span class="tag build">roadmap</span></td></tr>
       </table>
 
+      <h2 id="architecture">Architecture</h2>
+      <p>Three layers move a payment: the wallet encrypts and signs on the device, a transport carries each request, and contracts on BSC testnet settle it. Two relayers do different jobs. Zama's relayer carries FHE proofs and decryption. The Vanta gas relayer pays BNB for a user's signed request. Neither one holds user funds.</p>
+      <figure class="diagram">
+        <img src="diagrams/architecture.svg" width="1120" height="640" alt="Architecture diagram: wallet key and Vanta SDK on the device connect through direct transport or Nym to BSC RPC, Zama FHE relayer and KMS, and Vanta gas relayer. They reach VantaForwarder, cWBNB with VantaBNBHelper, VantaSwap, and VantaSweepHelper on BSC testnet." />
+        <figcaption>Trust boundaries: key material and encryption stay on the device. Transport hides or exposes the network source. Contracts on chain hold the state.</figcaption>
+      </figure>
+
       <h2 id="modes">Modes</h2>
       <p>Vanta has two ways to move money. Same contracts, same swap, one mode flag in the SDK.</p>
       <table>
@@ -261,6 +364,24 @@
         <tr><td>Relayer sees</td><td>Nothing</td><td>The signed request and the user address</td></tr>
       </table>
       <p>Confidential is the default. Relayed is for users who hold no BNB, or who do not want to be the fee payer. We do not call Relayed "Anonymous". Anonymous means sender, receiver, amount, asset, gas payer, and network identity are all hidden. Relayed hides the gas payer and the IP. The batched pool is the future step that hides the funding link.</p>
+
+      <h2 id="identity">Private identity and receive</h2>
+      <p>Vanta hides amounts and assets on chain today. It does not hide who sends or who receives. Every wallet has one EVM address, and that address is public whenever it pays, receives, wraps, or unwraps. Do not call this a private identity.</p>
+      <table>
+        <tr><th>Question</th><th>Today</th><th>Planned or not built</th></tr>
+        <tr><td>Receive address</td><td>One EVM address per wallet. Request links carry that address and an optional amount off chain.</td><td>A one-time receive address derived from the wallet key is a design note only. No name system or <code>.vanta</code> names exist.</td></tr>
+        <tr><td>Sender and receiver</td><td>Public on chain for every transfer, swap, pot, gift, and sweep.</td><td>A batched shield and unshield pool with notes and nullifiers, described in <code>docs/POOL.md</code>. No pool contract exists yet.</td></tr>
+        <tr><td>Request link</td><td>The link holds receiver address, optional amount, and token. Opening it prefills Send. The amount stays off chain until paid, but the receiver address is still public when paid.</td><td>Link expiry or one-time addresses are not built.</td></tr>
+        <tr><td>Fair claim</td><td>Confidential amounts and assets. Network source hidden when Nym is on.</td><td>Use the word Anonymous only after a pool is live with a real anonymity set, notes, and nullifiers.</td></tr>
+      </table>
+      <div class="note"><strong>Identity rule:</strong> FHE protects values, not metadata. The relayer protects the gas payer, not identity. Nym protects the network source, not the request body. On-chain sender and receiver stay public until the pool exists.</div>
+
+      <h2 id="flows">How value moves</h2>
+      <p>Shield and unshield are the public edges of the system. The private send in the middle hides the amount and asset, and Direct or Relayed changes who pays the BNB gas. Request links sit on the receiving side: the link carries the details until the payer sends.</p>
+      <figure class="diagram">
+        <img src="diagrams/flows.svg" width="1120" height="484" alt="Three payment flows. Shield wraps a public token into a confidential token and the amount is public. A confidential send hides the amount and asset while addresses stay public, direct or relayed. Unshield returns to a public token and the amount is public. A request link carries receiver address, optional amount, and token off chain." />
+        <figcaption>What changes between Direct and Relayed is who pays the BNB gas and which address the chain sees as the caller. Amount encryption and public addresses do not change.</figcaption>
+      </figure>
 
       <h2 id="quickstart">Quickstart</h2>
       <p>The SDK is one ESM package. It works in the browser and in Node 24 or later. It lives in <code>sdk/</code> of the repo as <code>@vanta/sdk</code> and is marked private while the API is on testnet.</p>
@@ -838,7 +959,7 @@ curl -s http://localhost:8787/quote</code></pre>
       <ul>
         <li>Testnet only. Tokens are test mocks. Zama on BNB mainnet is planned for Q1 2027.</li>
         <li>Wrap and unwrap amounts are public. The pool is a stretch goal.</li>
-        <li>Sender and receiver addresses are public on chain.</li>
+        <li>Sender and receiver addresses are public on chain. There is no private identity, one-time receive address, or name system yet. The pool is a design only.</li>
         <li>The forwarder needs one operator approval transaction from the user. It costs BNB. The smart account path removes it later.</li>
         <li>Zama KMS decryption is asynchronous. Unwrap can take 10 to 30 seconds to finalize.</li>
         <li>cWBNB is a Vanta wrapper, not a Zama-registered wrapper, until Zama lists it.</li>

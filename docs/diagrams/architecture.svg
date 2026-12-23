@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 640" width="1120" height="640" role="img" aria-labelledby="title desc" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
+  <title id="title">Vanta BNB architecture</title>
+  <desc id="desc">Wallet key and Vanta SDK on the user device send requests through direct transport or Nym to BSC RPC, Zama FHE relayer and KMS, and the Vanta gas relayer. These reach the Vanta contracts on BSC testnet: VantaForwarder, cWBNB with VantaBNBHelper, VantaSwap, and VantaSweepHelper.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#8b8b94"/></marker>
+    <marker id="arrow-v" markerWidth="10" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#a78bfa"/></marker>
+  </defs>
+  <rect width="1120" height="640" fill="#101012"/>
+
+  <text x="40" y="32" fill="#71717a" font-size="11" letter-spacing="1.6" font-weight="600">USER DEVICE</text>
+  <rect x="40" y="46" width="1040" height="150" rx="20" fill="rgba(167,139,250,0.06)" stroke="rgba(167,139,250,0.28)"/>
+
+  <rect x="64" y="80" width="210" height="96" rx="14" fill="#18181c" stroke="rgba(255,255,255,0.12)"/>
+  <text x="84" y="108" fill="#f4f4f5" font-size="15" font-weight="600">Wallet key</text>
+  <text x="84" y="130" fill="#a1a1aa" font-size="12">kept on the device</text>
+  <text x="84" y="148" fill="#a1a1aa" font-size="12">never sent to a relayer</text>
+  <text x="84" y="166" fill="#71717a" font-size="11">device key or derived share key</text>
+
+  <line x1="276" y1="128" x2="308" y2="128" stroke="#8b8b94" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <rect x="314" y="80" width="336" height="96" rx="14" fill="#18181c" stroke="rgba(255,255,255,0.12)"/>
+  <text x="334" y="108" fill="#f4f4f5" font-size="15" font-weight="600">Vanta SDK / wallet</text>
+  <text x="334" y="130" fill="#a1a1aa" font-size="12">encrypts amounts locally</text>
+  <text x="334" y="148" fill="#a1a1aa" font-size="12">signs EIP-712 relay requests</text>
+  <text x="334" y="166" fill="#71717a" font-size="11">pay, tokens, links, privacy matrix</text>
+
+  <line x1="652" y1="128" x2="698" y2="128" stroke="#8b8b94" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="656" y="116" fill="#71717a" font-size="10">requests</text>
+
+  <rect x="700" y="80" width="356" height="96" rx="14" fill="#18181c" stroke="rgba(56,189,248,0.35)"/>
+  <text x="720" y="108" fill="#f4f4f5" font-size="15" font-weight="600">Transport: direct or Nym</text>
+  <text x="720" y="130" fill="#a1a1aa" font-size="12">Nym hides IP and timing from destination</text>
+  <text x="720" y="148" fill="#a1a1aa" font-size="12">gateway sees destination and request</text>
+  <text x="720" y="166" fill="#71717a" font-size="11">one module for RPC, relayer, Zama, prices</text>
+
+  <text x="40" y="244" fill="#71717a" font-size="11" letter-spacing="1.6" font-weight="600">SERVICES</text>
+  <path d="M878 178 V210 H195 V268" fill="none" stroke="rgba(167,139,250,0.55)" stroke-width="1.5" marker-end="url(#arrow-v)"/>
+  <path d="M555 210 V268" fill="none" stroke="rgba(167,139,250,0.55)" stroke-width="1.5" marker-end="url(#arrow-v)"/>
+  <path d="M878 210 V268" fill="none" stroke="rgba(167,139,250,0.55)" stroke-width="1.5" marker-end="url(#arrow-v)"/>
+  <text x="450" y="232" fill="#71717a" font-size="11">direct fetch or Nym mixnet</text>
+
+  <rect x="40" y="270" width="310" height="102" rx="14" fill="#18181c" stroke="rgba(255,255,255,0.12)"/>
+  <text x="60" y="298" fill="#f4f4f5" font-size="15" font-weight="600">BSC RPC</text>
+  <text x="60" y="320" fill="#a1a1aa" font-size="12">reads balances, receipts, logs</text>
+  <text x="60" y="338" fill="#a1a1aa" font-size="12">submits signed transactions</text>
+  <text x="60" y="356" fill="#71717a" font-size="11">BSC testnet chain 97</text>
+
+  <rect x="390" y="270" width="330" height="102" rx="14" fill="#18181c" stroke="rgba(52,211,153,0.3)"/>
+  <text x="410" y="298" fill="#f4f4f5" font-size="15" font-weight="600">Zama FHE relayer + KMS</text>
+  <text x="410" y="320" fill="#a1a1aa" font-size="12">input proofs, user decryption</text>
+  <text x="410" y="338" fill="#a1a1aa" font-size="12">async unwrap finalize, public decrypt</text>
+  <text x="410" y="356" fill="#71717a" font-size="11">Zama carries FHE requests; not our gas relayer</text>
+
+  <rect x="760" y="270" width="320" height="102" rx="14" fill="#18181c" stroke="rgba(167,139,250,0.3)"/>
+  <text x="780" y="298" fill="#f4f4f5" font-size="15" font-weight="600">Vanta gas relayer</text>
+  <text x="780" y="320" fill="#a1a1aa" font-size="12">checks EIP-712 request and policy caps</text>
+  <text x="780" y="338" fill="#a1a1aa" font-size="12">pays BNB gas, never holds user funds</text>
+  <text x="780" y="356" fill="#71717a" font-size="11">POST /relay and /sweep</text>
+
+  <text x="40" y="414" fill="#71717a" font-size="11" letter-spacing="1.6" font-weight="600">CONTRACTS ON BSC TESTNET</text>
+  <path d="M195 372 V396" fill="none" stroke="#8b8b94" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <path d="M555 372 V396" fill="none" stroke="#8b8b94" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <path d="M920 372 V396" fill="none" stroke="#8b8b94" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <rect x="40" y="404" width="1040" height="144" rx="20" fill="rgba(52,211,153,0.05)" stroke="rgba(52,211,153,0.25)"/>
+
+  <rect x="64" y="430" width="230" height="94" rx="14" fill="#18181c" stroke="rgba(255,255,255,0.12)"/>
+  <text x="82" y="457" fill="#f4f4f5" font-size="14" font-weight="600">VantaForwarder</text>
+  <text x="82" y="477" fill="#a1a1aa" font-size="11.5">executes a signed request</text>
+  <text x="82" y="494" fill="#a1a1aa" font-size="11.5">calls confidentialTransferFrom</text>
+  <text x="82" y="511" fill="#71717a" font-size="10.5">user approves operator once</text>
+
+  <rect x="314" y="430" width="230" height="94" rx="14" fill="#18181c" stroke="rgba(255,255,255,0.12)"/>
+  <text x="332" y="457" fill="#f4f4f5" font-size="14" font-weight="600">cWBNB + helper</text>
+  <text x="332" y="477" fill="#a1a1aa" font-size="11.5">confidential wrapper over WBNB</text>
+  <text x="332" y="494" fill="#a1a1aa" font-size="11.5">VantaBNBHelper: one-tx wrap</text>
+  <text x="332" y="511" fill="#71717a" font-size="10.5">source: vanta, not Zama-listed</text>
+
+  <rect x="564" y="430" width="230" height="94" rx="14" fill="#18181c" stroke="rgba(255,255,255,0.12)"/>
+  <text x="582" y="457" fill="#f4f4f5" font-size="14" font-weight="600">VantaSwap</text>
+  <text x="582" y="477" fill="#a1a1aa" font-size="11.5">encrypted escrow, up to 2 asks</text>
+  <text x="582" y="494" fill="#a1a1aa" font-size="11.5">FHE compare and payout</text>
+  <text x="582" y="511" fill="#71717a" font-size="10.5">no branch on encrypted values</text>
+
+  <rect x="814" y="430" width="242" height="94" rx="14" fill="#18181c" stroke="rgba(255,255,255,0.12)"/>
+  <text x="832" y="457" fill="#f4f4f5" font-size="14" font-weight="600">VantaSweepHelper</text>
+  <text x="832" y="477" fill="#a1a1aa" font-size="11.5">relayer-paid public ERC-20 sweep</text>
+  <text x="832" y="494" fill="#a1a1aa" font-size="11.5">always credits the sender</text>
+  <text x="832" y="511" fill="#71717a" font-size="10.5">allowlist + pause, no stored funds</text>
+
+  <text x="40" y="590" fill="#a1a1aa" font-size="12">Amounts are encrypted on chain. Sender and receiver addresses stay public. Wrap and unwrap amounts are public.</text>
+  <text x="40" y="614" fill="#71717a" font-size="11">Two relayers, two jobs: Zama carries FHE proofs and decryption; Vanta pays BNB gas for a user's signed request. Nym hides network source, not content.</text>
+</svg>
