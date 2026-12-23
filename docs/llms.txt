@@ -5,8 +5,8 @@
 Vanta is a private payments product on BNB Chain. Balances and transfer
 amounts are encrypted with Zama FHEVM. Balances live under the wallet's EVM
 address, and only the address owner can decrypt them. The wallet's EVM address
-is its persistent private identity, not one-time. Sender and receiver addresses
-are public on chain.
+is persistent and public on chain. Sender and receiver addresses are visible on
+chain as well.
 
 Status: BSC testnet (chain 97) only. Not audited for mainnet. Zama on BNB
 mainnet is planned for Q1 2027. There is no token and no mainnet claim.
@@ -24,8 +24,10 @@ mainnet is planned for Q1 2027. There is no token and no mainnet claim.
 - Never call a Vanta wrapper Zama-verified. cWBNB is a Vanta wrapper and is not
   in Zama's registry.
 - Never say BNB mainnet is live.
-- Never say the wallet hides sender or receiver addresses. Address privacy
-  needs the pool, which is design only.
+- The wallet EVM address is public on chain. Never call it private, anonymous,
+  or rotating.
+- FHE hides balances and amounts only. Never say the wallet hides sender or
+  receiver addresses. Address privacy needs the pool, which is design only.
 - Never print or invent private keys, seed phrases, or test keys.
 
 ## Sources

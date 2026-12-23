@@ -627,7 +627,7 @@
       <a href="#offers">What the SDK offers</a>
       <a href="#architecture">Architecture</a>
       <a href="#modes">Modes</a>
-      <a href="#identity">Private identity</a>
+      <a href="#identity">Wallet identity and receive</a>
       <button type="button" class="side-chat" id="ai-side-open">
         <span>AI chat</span>
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/></svg>
@@ -710,9 +710,9 @@
       </table>
       <p>Confidential is the default. Relayed is for users who hold no BNB, or who do not want to be the fee payer. We do not call Relayed "Anonymous". Anonymous means sender, receiver, amount, asset, gas payer, and network identity are all hidden. Relayed hides the gas payer and the IP. The batched pool is the future step that hides the funding link.</p>
 
-      <h2 id="identity">Private identity and receive</h2>
-      <p>A wallet has one EVM address. That address is its private identity: the cUSDC and cWBNB balances are encrypted under it with Zama FHE, and only the address owner can decrypt them. The same address receives every payment and stays the same for the life of the wallet. It is not one-time and does not rotate.</p>
-      <p>The address is public on chain. Anyone can see which address paid which, when, and which token moved. FHE hides the amounts and assets. Do not call this an anonymous identity.</p>
+      <h2 id="identity">Wallet identity and receive</h2>
+      <p>A wallet has one EVM address. That address is its wallet identity: the cUSDC and cWBNB balances are encrypted under it with Zama FHE, and only the address owner can decrypt them. The same address receives every payment and stays the same for the life of the wallet. It is not one-time and does not rotate.</p>
+      <p>The address is public on chain. Anyone can see which address paid which, when, and which token moved. FHE hides the amounts and assets. It does not hide the address.</p>
       <table>
         <tr><th>Question</th><th>Today</th><th>Planned or not built</th></tr>
         <tr><td>Receive address</td><td>One EVM address per wallet, the same address for every payment. Request links carry that address and an optional amount off chain.</td><td>No name system or <code>.vanta</code> names exist.</td></tr>
@@ -1306,7 +1306,7 @@ curl -s http://localhost:8787/quote</code></pre>
       <ul>
         <li>Testnet only. Tokens are test mocks. Zama on BNB mainnet is planned for Q1 2027.</li>
         <li>Wrap and unwrap amounts are public. The pool is a stretch goal.</li>
-        <li>Sender and receiver addresses are public on chain. The wallet's EVM address is its persistent private identity, the address that holds the encrypted balance. There is no name system yet. The pool is a design only.</li>
+        <li>Sender and receiver addresses are public on chain. A wallet has one persistent EVM address that holds the encrypted balance. There is no name system yet. The pool is a design only.</li>
         <li>The forwarder needs one operator approval transaction from the user. It costs BNB. The smart account path removes it later.</li>
         <li>Zama KMS decryption is asynchronous. Unwrap can take 10 to 30 seconds to finalize.</li>
         <li>cWBNB is a Vanta wrapper, not a Zama-registered wrapper, until Zama lists it.</li>
@@ -1404,7 +1404,8 @@ curl -s http://localhost:8787/quote</code></pre>
         'Never say the relayer makes a first send or first sweep cost no BNB. One-time approvals cost BNB.',
         'Never call a Vanta wrapper Zama-verified. cWBNB is a Vanta wrapper and is not in the Zama registry.',
         'Never say BNB mainnet is live. Zama on BNB mainnet is planned for Q1 2027.',
-        'Never say the wallet hides sender or receiver addresses. Address privacy needs the pool, which is design only.',
+        'The wallet address is public on chain. Never call the address private, anonymous, or rotating.',
+        'FHE hides balances and amounts only. Never say the wallet hides sender or receiver addresses. Address privacy needs the pool, which is design only.',
         'Never print or invent keys, seed phrases, or test keys.',
         'If the answer is not in the repository, say: not covered in the Vanta docs or repository.',
       ].join(' ')
