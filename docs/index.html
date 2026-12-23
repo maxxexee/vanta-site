@@ -360,7 +360,7 @@
         <tr><td>Amount</td><td>Encrypted</td><td>Encrypted</td></tr>
         <tr><td>Sender and receiver</td><td>Public</td><td>Public on chain unless a fresh account is used</td></tr>
         <tr><td>Who the RPC sees</td><td>The user's IP</td><td>A Nym gateway IP when Nym is on</td></tr>
-        <tr><td>User needs BNB</td><td>Yes</td><td>No</td></tr>
+        <tr><td>User needs BNB</td><td>Yes</td><td>No after one-time operator approval; that approval costs BNB</td></tr>
         <tr><td>Relayer sees</td><td>Nothing</td><td>The signed request and the user address</td></tr>
       </table>
       <p>Confidential is the default. Relayed is for users who hold no BNB, or who do not want to be the fee payer. We do not call Relayed "Anonymous". Anonymous means sender, receiver, amount, asset, gas payer, and network identity are all hidden. Relayed hides the gas payer and the IP. The batched pool is the future step that hides the funding link.</p>
@@ -838,10 +838,11 @@ const unwrapped = await vanta.tokens.unwrapToNative('0.05')</code></pre>
 
       <h2 id="fees">Sponsored relayers and fee leaks</h2>
       <p>A direct payment needs BNB. To get BNB, a user usually buys it on an exchange or through an on-ramp. That purchase links a real identity to a wallet. The gas payment is public too: the chain shows which address paid the fee.</p>
-      <p>A sponsored relayer removes that link:</p>
+      <p>A sponsored relayer removes the per-send gas payment and the public fee payer. It does not hide the user's address.</p>
       <ul>
-        <li>The user needs no BNB. The relayer pays the gas.</li>
+        <li>After a one-time operator approval per token, the user needs no BNB for sends. That approval is an on-chain transaction that costs BNB. The smart account path removes it later.</li>
         <li>The fee payer on chain is the relayer, not the user.</li>
+        <li>A first sweep of a public ERC-20 also needs one approval transaction paid in BNB while USDCMock has no permit. Mainnet USDC has permit, but the permit path is not built yet.</li>
         <li>The Zama fee can be paid by the app or the relayer.</li>
         <li>The user can run the request through Nym, so the RPC and relayer see a gateway IP, not the user's IP.</li>
         <li>The relayer sees the signed request and the user address. It does not see keys or plaintext amounts.</li>
