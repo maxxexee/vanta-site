@@ -664,7 +664,7 @@
       <h1>Vanta SDK on BNB</h1>
       <p class="lead">Private payments for BNB Chain. Balances and amounts stay encrypted with Zama FHE. Vanta adds a confidential BNB wrapper, sponsored relayers, request links, and Nym transport so any app can plug in.</p>
       <div class="chips"><span>BSC testnet · chain 97</span><span>Zama FHE</span><span>Nym mixnet</span><span>SDK + relayer</span></div>
-      <div class="status">Testnet. The wallet, VantaSwap, cWBNB wrapper, VantaBNBHelper, VantaSweepHelper, and VantaForwarder are live on BSC testnet (chain 97). The SDK package and relayer service are built and tested. The public testnet relayer is live at <code>https://vanta-relayer.brimble.app</code> (20 sends per user per day, 0.01 BNB daily budget) and serves <code>/relay</code> and <code>/sweep</code>. A relayed cUSDC send ran end to end through Nym from the SDK on 2026-12-21 and from the wallet UI on 2026-12-22. This page is the SDK and relayer API reference.</div>
+      <div class="status">Testnet. The wallet, VantaSwap, cWBNB wrapper, VantaBNBHelper, VantaSweepHelper, and VantaForwarder are live on BSC testnet (chain 97). The SDK package and relayer service are built and tested. The public testnet relayer is live at <code>https://vanta-relayer.brimble.app</code> (20 sends per user per day, 0.01 BNB daily budget) and serves <code>/relay</code> and <code>/sweep</code>. A relayed cUSDC send ran end to end through Nym from the SDK on 2026-12-21 and from the wallet UI on 2026-12-22. A relayer-paid public USDCMock sweep succeeded on 2026-12-24. This page is the SDK and relayer API reference.</div>
 
       <div class="cards">
         <a class="card" href="#quickstart"><span class="card-kicker">Build</span><strong>SDK quickstart</strong><span>Create a client, wrap BNB, and send direct or relayed.</span></a>
@@ -1188,7 +1188,7 @@ const unwrapped = await vanta.tokens.unwrapToNative('0.05')</code></pre>
       <ul>
         <li>After a one-time operator approval per token, the user needs no BNB for sends. That approval is an on-chain transaction that costs BNB. The smart account path removes it later.</li>
         <li>The fee payer on chain is the relayer, not the user.</li>
-        <li>A first sweep of a public ERC-20 also needs one approval transaction paid in BNB while USDCMock has no permit. Mainnet USDC has permit, but the permit path is not built yet.</li>
+        <li>A first sweep of a public ERC-20 also needs one ERC-20 approval transaction paid in BNB. USDCMock has no permit. BSC mainnet USDC is Binance-Peg USDC and has no ERC-2612 permit. Permit2 is deployed on BSC but still needs one ERC-20 approval first. A zero-BNB first sweep needs a smart account or paymaster.</li>
         <li>The Zama fee can be paid by the app or the relayer.</li>
         <li>The user can run the request through Nym, so the RPC and relayer see a gateway IP, not the user's IP.</li>
         <li>The relayer sees the signed request and the user address. It does not see keys or plaintext amounts.</li>
@@ -1401,7 +1401,7 @@ curl -s http://localhost:8787/quote</code></pre>
         'Use only the Vanta repository. Answer in 2 to 5 short sentences. No hype.',
         'Never call Relayed mode Anonymous.',
         'Never say Nym hides content or on-chain addresses. Nym hides the network source only.',
-        'Never say the relayer makes a first send or first sweep cost no BNB. One-time approvals cost BNB.',
+        'Never say the relayer makes a first send or first sweep cost no BNB. One-time approvals cost BNB. USDCMock and BSC mainnet USDC have no ERC-2612 permit.',
         'Never call a Vanta wrapper Zama-verified. cWBNB is a Vanta wrapper and is not in the Zama registry.',
         'Never say BNB mainnet is live. Zama on BNB mainnet is planned for Q1 2027.',
         'The wallet address is public on chain. Never call the address private, anonymous, or rotating.',

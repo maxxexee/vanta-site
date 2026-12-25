@@ -20,7 +20,8 @@ mainnet is planned for Q1 2027. There is no token and no mainnet claim.
   source (IP and timing) only.
 - Never say the relayer makes a first send or first sweep cost no BNB. The
   one-time forwarder operator approval and the first public ERC-20 sweep
-  approval cost BNB until a smart account or permit path exists.
+  approval cost BNB. USDCMock and BSC mainnet USDC have no ERC-2612 permit. A
+  zero-BNB first sweep needs a smart account or paymaster.
 - Never call a Vanta wrapper Zama-verified. cWBNB is a Vanta wrapper and is not
   in Zama's registry.
 - Never say BNB mainnet is live.
@@ -42,8 +43,8 @@ mainnet is planned for Q1 2027. There is no token and no mainnet claim.
 - Known limits: https://vanta-mobile.xyz/docs/#limits
 - Mainnet readiness: https://vanta-mobile.xyz/docs/#mainnet
 - Relayer API: https://vanta-mobile.xyz/docs/#relayer-api
-- Repository docs: README.md, HANDOFF.md, PLAN.md, docs/SDK.md,
-  docs/RELAYER.md, docs/NYM-REPORT.md, docs/POOL.md, docs/scope.md
+- Repository docs: README.md, docs/SDK.md, docs/RELAYER.md,
+  docs/NYM-REPORT.md, docs/PRIVACY.md, docs/POOL.md, docs/scope.md
 - Live app: https://vanta-mobile.xyz/app/
 - Public testnet relayer: https://vanta-relayer.brimble.app
 
